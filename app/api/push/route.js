@@ -1,5 +1,5 @@
 import {neon} from '@neondatabase/serverless';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {validEndpoint,validSubscription} from '../../../lib/push-policy.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';
