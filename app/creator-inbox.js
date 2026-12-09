@@ -1,5 +1,6 @@
 'use client';
 import {useState,useEffect,useRef} from 'react';
+import PushSettings from './push-settings.js';
 import {noticeText,noticeTone} from '../lib/notices.mjs';
 async function request(user,body){
  const res=await fetch('/api/notices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
@@ -15,12 +16,12 @@ export default function CreatorInbox({user}){
   catch(e){if(seq.current===n)setError(e.message)}finally{if(seq.current===n)setBusy(false)}
  }
  useEffect(()=>{load();return()=>{seq.current++}},[user.uid]);
- return <section className="panel inbox" aria-label="Activity updates">
+ return <><PushSettings/><section className="panel inbox" aria-label="Activity updates">
   <div className="inbox-heading"><div><span className="overline">ACTIVITY UPDATES</span><h2>{data?data.unread+' unread':busy?'Checking updates…':'Updates unavailable'}</h2><p className="fine">Outcome changes and approaching deadlines, in one place.</p></div><button className="button secondary small" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open&&!busy)load()}}>{open?'Hide updates':'View updates'}</button></div>
   {error&&<div role="alert" className="error">{error} <button className="text-button" disabled={busy} onClick={()=>load()}>Retry</button></div>}
   {open&&<><div className="inbox-toolbar"><button className="text-button" disabled={busy} onClick={()=>load()}>↻ Refresh</button><button className="text-button" disabled={busy||!data?.unread} onClick={()=>load('read_all')}>Mark all as read</button></div>
    {busy&&!data?<p role="status" className="fine">Loading activity updates…</p>:data?.notices.length?data.notices.map(n=><div className="notice-row" key={n.id}><a href={'#manage='+n.outcome_id} className="notice-link"><span className={'notice-dot '+noticeTone(n.kind)} aria-hidden="true"/><div><strong>{noticeText(n.kind)}</strong><span>{n.title}</span><small>{fmt(n.created_at)}{!n.read_at?' · Unread':''}</small></div></a>{!n.read_at&&<button disabled={busy} className="text-button" onClick={()=>load('read',n.id)} aria-label={'Mark '+n.title+' as read'}>Mark read</button>}</div>):data&&<p className="muted">You're all caught up.</p>}
-   <p className="fine">Latest 30 updates. In-app updates refresh here; email and push notifications are not enabled.</p>
+   <p className="fine">Latest 30 updates. In-app updates refresh here; automatic email and push delivery are not enabled.</p>
   </>}
- </section>
+ </section></>
 }
