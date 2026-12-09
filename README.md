@@ -1,12 +1,15 @@
 # Waitly (working name)
 
-Outcome links: request something, share progress, and receive a recorded outcome.
+Independent outcome-link application. GitHub encryptedzee/waitly; Neon cool-recipe-10038478. No SUREPESA or Solomakert dependencies.
 
-Independent product: encryptedzee/waitly and Neon cool-recipe-10038478. No SUREPESA or Solomakert dependencies.
-
-## Development preview
+## Private development preview
 Node 22+. Run npm install, npm test, npm run build, npm run dev.
-Configure DATABASE_URL (pooled Neon URL) and PREVIEW_KEY (random secret, at least 32 characters) in .env.local or the independent Vercel preview environment. Apply db/001_outcomes.sql only to the intended Waitly database. Never commit credentials.
-Creation requires a preview key until individual creator authentication and quotas are available. Links are bearer capabilities, not verified identities. Management links should remain private. Do not use for confidential information. Local workspace history is browser-local, not an account dashboard.
+Set DATABASE_URL (pooled Neon URL), PREVIEW_KEY and CRON_SECRET (independent random secrets, each >=32 characters) in .env.local or the intended preview environment. Apply db/001_outcomes.sql and db/002_group_followups.sql in order to the Waitly database only. Never commit credentials.
 
-Implemented: request/progress creation, separate hashed management and recipient tokens, transactional status history, deadline indicator and recorded completion. No email, FCM, payments, background follow-ups or multi-participant rules yet. Deadlines are evaluated when read. Before public launch: authentication, revocation, quotas, durable scheduler, delivery and security tests, privacy controls, subscription billing, accessibility and mobile QA.
+Creation requires a private preview key; individual sign-in, quotas and revocation remain launch gates. Workspace is browser-local, and shows checked statuses for the latest 30 saved links. Keep management tokens private. Recipients do not need an account; token holders are not verified identities.
+
+Request and progress links preserve existing single-recipient behavior. Group requests support 2–20 uniquely named recipients, with separate response tokens. All must complete; any decline closes the group as declined. Recipients see aggregate completion and only their own response history plus creator events. The creator can see all responses.
+
+The authenticated GET /api/cron/follow-ups endpoint queues at most 100 due events per invocation, deduplicates approaching/overdue events, cancels queued events on terminal status, and sends no notifications. No cron schedule is activated in this commit. Configure an independent scheduler and FCM/email delivery before enabling notifications. No payments yet.
+
+Before public launch: sign-in, access revocation, abuse controls, durable notification delivery, consent/preferences, privacy controls, commercial deployment, billing, full browser/mobile and end-to-end QA.
