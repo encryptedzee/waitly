@@ -9,6 +9,6 @@ export async function GET(req){
  const header=req.headers.get('authorization')||'';
  if(!header.startsWith('Bearer ')||!verifyKey(header.slice(7),process.env.CRON_SECRET))return reply({error:'Unauthorized'},401);
  if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
- try{const sql=neon(process.env.DATABASE_URL);const rows=await sql`SELECT waitly_queue_followups() AS queued`;const push=await deliverPushBatch(sql);return reply({queued:rows[0].queued,push})}
+ try{const sql=neon(process.env.DATABASE_URL);const rows=await sql`SELECT waitly_scan_followups() AS queued`;const push=await deliverPushBatch(sql);return reply({queued:rows[0].queued,push})}
  catch(e){console.error('Follow-up queue failed:',e?.code||'unknown');return reply({error:'Service unavailable'},503)}
 }

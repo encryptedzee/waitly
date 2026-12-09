@@ -32,10 +32,8 @@ export async function POST(req){
   INSERT INTO waitly_notices(outcome_id,kind,created_at)
   SELECT id,kind,CASE WHEN status IN ('completed','declined','cancelled') THEN updated_at ELSE now() END FROM candidates
   ON CONFLICT(outcome_id,kind) DO NOTHING`;
-  const notices=await sql`SELECT n.id,n.outcome_id,n.kind,n.created_at,n.read_at,o.title,o.deadline,o.status FROM waitly_notices n JOIN waitly_outcomes o ON o.id=n.outcome_id
-   WHERE o.owner_uid=${creator.uid} AND (n.kind=o.status OR (o.status IN ('pending','in_progress') AND ((n.kind='due_soon' AND o.deadline>now() AND o.deadline<=now()+interval '24 hours') OR (n.kind='overdue' AND o.deadline<=now()))))
-   ORDER BY (n.read_at IS NULL) DESC,n.created_at DESC,n.id DESC LIMIT 30`;
-  const counts=await sql`SELECT count(*)::integer AS unread FROM waitly_notices n JOIN waitly_outcomes o ON o.id=n.outcome_id WHERE o.owner_uid=${creator.uid} AND n.read_at IS NULL AND (n.kind=o.status OR (o.status IN ('pending','in_progress') AND ((n.kind='due_soon' AND o.deadline>now() AND o.deadline<=now()+interval '24 hours') OR (n.kind='overdue' AND o.deadline<=now()))))`;
+  const notices=await sql`SELECT id,outcome_id,kind,created_at,read_at,title,deadline,status FROM waitly_visible_notices WHERE owner_uid=${creator.uid} ORDER BY (read_at IS NULL) DESC,created_at DESC,id DESC LIMIT 30`;
+  const counts=await sql`SELECT count(*)::integer AS unread FROM waitly_visible_notices WHERE owner_uid=${creator.uid} AND read_at IS NULL`;
   return reply({notices,unread:counts[0]?.unread||0});
  }catch(e){if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly notice operation failed:',e?.code||'unknown');return reply({error:'Activity updates unavailable. Try again later.'},503)}
 }
