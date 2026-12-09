@@ -18,8 +18,9 @@ export async function POST(req){
   const creator=(managed||['create','list'].includes(b.action))?await requireCreator(req):null;
   if(b.action==='list'){
    const outcomes=await sql`SELECT id,mode,title,deadline,status,created_at,updated_at,completion_rule FROM waitly_outcomes WHERE owner_uid=${creator.uid} ORDER BY created_at DESC,id DESC LIMIT 100`;
-   const counts=await sql`SELECT count(*)::integer AS total,count(*) FILTER (WHERE status IN ('pending','in_progress'))::integer AS active,count(*) FILTER (WHERE status='completed')::integer AS completed FROM waitly_outcomes WHERE owner_uid=${creator.uid}`;
-   return reply({outcomes,counts:counts[0]});
+   const counts=await sql`SELECT count(*)::integer AS total,count(*) FILTER (WHERE status IN ('pending','in_progress'))::integer AS active,count(*) FILTER (WHERE status='completed')::integer AS completed,count(*) FILTER (WHERE status IN ('pending','in_progress') AND deadline<=now())::integer AS overdue,count(*) FILTER (WHERE status IN ('pending','in_progress') AND deadline>now() AND deadline<=now()+interval '24 hours')::integer AS due_soon FROM waitly_outcomes WHERE owner_uid=${creator.uid}`;
+   const priorities=await sql`SELECT id,mode,title,deadline,status,completion_rule,CASE WHEN deadline<=now() THEN 'overdue' ELSE 'due_soon' END AS attention FROM waitly_outcomes WHERE owner_uid=${creator.uid} AND status IN ('pending','in_progress') AND deadline<=now()+interval '24 hours' ORDER BY deadline ASC,id ASC LIMIT 8`;
+   return reply({outcomes,counts:counts[0],priorities});
   }
   if(b.action==='create'){
    let v,names;try{v=validateCreate(b);names=validateParticipants(b,v.mode)}catch(e){return reply({error:e.message},400)}

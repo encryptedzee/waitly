@@ -21,3 +21,6 @@ Approved direction: Outcome Management Platform. The link is an access mechanism
 
 ## Scope guard
 Do not turn Waitly into a messenger, generic task board or payment gateway. New functionality must improve the core outcome loop. No production launch, paid integration or public access change is authorized by this document.
+
+## Workspace management design
+The workspace opens with account-wide active, overdue, due within 24 hours, completed and total counts. A deadline priority queue shows the first eight active outcomes requiring attention, across the entire account. The recent outcome register retains the latest-100 search/filter boundary and explicitly labels it. Activity updates and device configuration follow the management views. Due-within-24-hours is the existing deadline reminder window; no new outcome types or billing changes.
