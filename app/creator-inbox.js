@@ -2,8 +2,7 @@
 import {useState,useEffect,useRef} from 'react';
 import {noticeText,noticeTone} from '../lib/notices.mjs';
 async function request(user,body){
- const token=await user.getIdToken();
- const res=await fetch('/api/notices',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body),cache:'no-store'});
+ const res=await fetch('/api/notices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
  const data=await res.json();if(!res.ok)throw new Error(data.error||'Activity updates unavailable');return data;
 }
 const fmt=v=>new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
