@@ -1,0 +1,23 @@
+# Waitly product direction
+
+Approved direction: Outcome Management Platform. The link is an access mechanism; the outcome is the product.
+
+**Value proposition:** Less chasing. More getting things done.
+
+## Core loop
+1. Define an expected outcome (request or progress update).
+2. Share the link via a private conversation using the creator's chosen messaging channel.
+3. Let the recipient respond or view progress without a Waitly account, subject to current preview hosting restrictions.
+4. Track outstanding responses, deadlines and completion in the creator workspace.
+5. Notify opted-in creators of relevant updates after delivery is verified.
+6. Record the result and give recipients the option to create their own outcome.
+
+## MVP priorities
+- Validate the recipient journey on an appropriately secured pilot host. Keep deployment protection on the existing private preview until an approved access plan is in place.
+- Verify actual device notifications, explicit automatic-alert opt-in and cloud scheduling. Do not claim delivery until tested.
+- Verify account isolation, group responses, link revocation, abuse limits, mobile experience, and privacy controls before opening a pilot.
+- Test repeated use with students, freelancers, small businesses and everyday users. Start with a narrow cohort; measure creation, sharing, recipient response, completion and repeat creation. Treat adoption and willingness to pay as hypotheses, not established facts.
+- Keep direct email delivery and automated business messaging separate from user-initiated sharing; require consent and provider validation. No billing or new paid service until explicitly approved.
+
+## Scope guard
+Do not turn Waitly into a messenger, generic task board or payment gateway. New functionality must improve the core outcome loop. No production launch, paid integration or public access change is authorized by this document.

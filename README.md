@@ -1,6 +1,6 @@
 # Waitly (working name)
 
-Independent outcome-link application. GitHub encryptedzee/waitly; Neon cool-recipe-10038478. No SUREPESA or Solomakert dependencies.
+Independent outcome management platform, built around shareable outcome links. GitHub encryptedzee/waitly; Neon cool-recipe-10038478. No SUREPESA or Solomakert dependencies.
 
 ## Private development preview
 Node 22+. Run npm install, npm test, npm run build, npm run dev.
