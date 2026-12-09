@@ -1,5 +1,6 @@
 import {neon} from '@neondatabase/serverless';
 import {randomUUID} from 'node:crypto';
+import {filesEnabled} from '../../../lib/file-policy.mjs';
 import {validateMilestones,trackingAction} from '../../../lib/milestones.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {sealShares,openShares,isOutcomeId} from '../../../lib/share-vault.mjs';
@@ -27,11 +28,12 @@ export async function POST(req){
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
    let v,names,milestones;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names)}catch(e){return reply({error:e.message},400)}
+   if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    const id=randomUUID(),owner=token(),guest=token(),members=names.map(name=>({name,token:token()})),rule=members.length?'all':'single';
    const shares=members.length?{participants:members}:{guest};
    const encrypted=sealShares(shares,process.env.WAITLY_LINK_KEY,creator.uid,id);
    const packed=JSON.stringify(members.map(m=>({name:m.name,token_hash:digest(m.token)})));
-   const plan=JSON.stringify(milestones.map((title,i)=>({position:i+1,title})));const rows=await sql`WITH created AS (INSERT INTO waitly_outcomes(id,mode,title,description,deadline,owner_hash,guest_hash,completion_rule,owner_uid,share_ciphertext) VALUES (${id},${v.mode},${v.title},${v.description},${v.deadline},${digest(owner)},${digest(guest)},${rule},${creator.uid},${encrypted}) RETURNING id), project AS (INSERT INTO waitly_tracked_projects(outcome_id) SELECT id FROM created WHERE jsonb_array_length(${plan}::jsonb)>0 RETURNING outcome_id), checklist AS (INSERT INTO waitly_milestones(outcome_id,position,title) SELECT project.outcome_id,m.position,m.title FROM project CROSS JOIN jsonb_to_recordset(${plan}::jsonb) AS m(position integer,title text) RETURNING outcome_id), members AS (INSERT INTO waitly_participants(outcome_id,name,token_hash) SELECT created.id,p.name,p.token_hash FROM created CROSS JOIN jsonb_to_recordset(${packed}::jsonb) AS p(name text,token_hash text) RETURNING id), logged AS (INSERT INTO waitly_events(outcome_id,actor,status) SELECT id,'owner','pending' FROM created RETURNING id) SELECT created.id FROM created,logged`;
+   const plan=JSON.stringify(milestones.map((title,i)=>({position:i+1,title})));const rows=await sql`WITH created AS (INSERT INTO waitly_outcomes(id,mode,title,description,deadline,owner_hash,guest_hash,completion_rule,owner_uid,share_ciphertext) VALUES (${id},${v.mode},${v.title},${v.description},${v.deadline},${digest(owner)},${digest(guest)},${rule},${creator.uid},${encrypted}) RETURNING id), file_request AS (INSERT INTO waitly_file_requests(outcome_id) SELECT id FROM created WHERE ${fileRequest}::boolean RETURNING outcome_id), project AS (INSERT INTO waitly_tracked_projects(outcome_id) SELECT id FROM created WHERE jsonb_array_length(${plan}::jsonb)>0 RETURNING outcome_id), checklist AS (INSERT INTO waitly_milestones(outcome_id,position,title) SELECT project.outcome_id,m.position,m.title FROM project CROSS JOIN jsonb_to_recordset(${plan}::jsonb) AS m(position integer,title text) RETURNING outcome_id), members AS (INSERT INTO waitly_participants(outcome_id,name,token_hash) SELECT created.id,p.name,p.token_hash FROM created CROSS JOIN jsonb_to_recordset(${packed}::jsonb) AS p(name text,token_hash text) RETURNING id), logged AS (INSERT INTO waitly_events(outcome_id,actor,status) SELECT id,'owner','pending' FROM created RETURNING id) SELECT created.id FROM created,logged`;
    return reply({id:rows[0].id,...shares},201);
   }
   if(!managed&&!['read','update','track'].includes(b.action))return reply({error:'Unknown action'},400);
@@ -43,7 +45,10 @@ export async function POST(req){
   const {share_ciphertext,...row}=rows[0];
   const projectRows=await sql`SELECT accepted_at,finalized_at,issue_text,issue_opened_at FROM waitly_tracked_projects WHERE outcome_id=${row.id}`;const project=projectRows[0]||null;
   const baseActions=row.role==='participant'?groupActions(row.status,row.member_status):allowed(row.mode,row.role,row.status);
-  const actions=project?baseActions.filter(s=>s==='declined'||s==='cancelled'):baseActions;
+  const [fileRequestRow]=await sql`SELECT EXISTS(SELECT 1 FROM waitly_file_requests WHERE outcome_id=${row.id}) AS required`;
+  const required=!!fileRequestRow?.required;
+  const fileRows=(required||project)?await sql`SELECT f.id,f.filename,f.media_type,f.byte_size,f.milestone_position,f.created_at,p.name AS member_name FROM waitly_files f LEFT JOIN waitly_participants p ON p.id=f.member_id WHERE f.outcome_id=${row.id} AND f.state='ready' AND (${row.role}='owner' OR (${row.role}='guest' AND f.member_id IS NULL) OR f.member_id=${row.member_id}::uuid) ORDER BY f.created_at,f.id`:[];
+  const actions=project?baseActions.filter(s=>s==='declined'||s==='cancelled'):required&&row.role!=='owner'&&!fileRows.length?baseActions.filter(s=>s!=='completed'):baseActions;
   if(['track','manage_track'].includes(b.action)){
    if(!project||(!managed&&row.role!=='guest'))return reply({error:'Tracked request not found'},404);
    let v;try{v=trackingAction(b)}catch(e){return reply({error:e.message},400)}
@@ -74,6 +79,6 @@ export async function POST(req){
   if(row.role==='owner')followups=await sql`SELECT kind,state,created_at FROM waitly_followups WHERE outcome_id=${row.id} ORDER BY id DESC`;
   const shares=managed&&share_ciphertext?openShares(share_ciphertext,process.env.WAITLY_LINK_KEY,creator.uid,row.id):null;
   let tracking=null;if(project){const items=await sql`SELECT position,title,state,note,updated_at FROM waitly_milestones WHERE outcome_id=${row.id} ORDER BY position`;const history=await sql`SELECT id,actor,kind,position,note,created_at FROM waitly_tracking_events WHERE outcome_id=${row.id} ORDER BY id DESC LIMIT 100`;tracking={project,items,events:history}}
-  return reply({outcome:row,events,actions,participants,counts,followups,shares,tracking});
- }catch(e){if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
+  return reply({outcome:row,events,actions,participants,counts,followups,shares,tracking,delivery:required||project?{required,enabled:filesEnabled(),files:fileRows}:null});
+ }catch(e){if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }
