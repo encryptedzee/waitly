@@ -23,6 +23,7 @@ export async function POST(req){
    return reply({outcomes,counts:counts[0],priorities});
   }
   if(b.action==='create'){
+   if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
    let v,names;try{v=validateCreate(b);names=validateParticipants(b,v.mode)}catch(e){return reply({error:e.message},400)}
    const id=randomUUID(),owner=token(),guest=token(),members=names.map(name=>({name,token:token()})),rule=members.length?'all':'single';
    const shares=members.length?{participants:members}:{guest};
