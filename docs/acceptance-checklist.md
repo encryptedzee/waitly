@@ -1,0 +1,20 @@
+# Protected MVP acceptance checklist
+
+Run on the main production URL while deployment protection is enabled. Use only synthetic names, documents and answers. Do not enter real sensitive personal or financial information. Do not expose test links outside the authorized test group.
+
+| Journey | Pass criterion |
+| --- | --- |
+| Login and recovery | Invited verified accounts sign in, reset passwords and sign out; unauthorized account cannot enter. |
+| Owner isolation | Account B cannot open, modify, download or list account A's activities or notices by guessing identifiers. |
+| Simple request | Create, copy link, receive, update status, complete; creator inbox reflects changes. |
+| Saved recipient workspace | Save explicitly, sign in on another device, reopen; remove saved reference without deleting request. |
+| Tracked project | Accept commitment, submit milestones, request corrections, report and resolve issue, accept final outcome only when eligible. |
+| File collection | Upload a synthetic small PDF or PNG; creator downloads matching bytes; another participant cannot access it. Invalid types and oversized files rejected. |
+| Survey | Create reusable and named surveys, submit, repeat with same response key, confirm counts and privacy; close early and check strict deadline. |
+| Relay | Only reusable links are shareable after submission; responses never travel with link. |
+| Deadline scan | Confirm deployed cron and actual successful run from health heartbeat. Do not confuse an on-open catch-up or database QA transaction with a scheduled run. |
+| Device alerts | Verify actual device display after sending a test, then opt in to automatic delivery separately. |
+| Security | Verify 429 limits, session expiry, input handling, old protected deployments, and no raw tokens or client IP stored in rate buckets. |
+| UX | Mobile and desktop; keyboard navigation; reduced-motion setting; loading/error/empty states. |
+
+Before public launch: prove application and hosting access controls; remove or restrict superseded deployments without losing activity history; rotate/revoke compromised links; complete malware scanning, file retention/deletion, abuse monitoring, rate-limit tuning, privacy/terms and suitable commercial hosting. Automatic email remains unconfigured. 

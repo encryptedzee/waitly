@@ -1,4 +1,5 @@
 import {neon} from '@neondatabase/serverless';
+import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {isOutcomeId} from '../../../lib/share-vault.mjs';
 export const runtime='nodejs';
@@ -10,9 +11,8 @@ export async function POST(req){
   const raw=await req.text();if(raw.length>2048)return reply({error:'Request too large'},413);
   let body;try{body=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
   if(!body||typeof body!=='object'||Array.isArray(body)||!['list','read','read_all'].includes(body.action))return reply({error:'Invalid request'},400);
-  const creator=await requireCreator(req);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
-  const sql=neon(process.env.DATABASE_URL);
+  const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'notices');const creator=await requireCreator(req);await limitActor(sql,'notices_owner',creator.uid);
   if(body.action==='read'){
    if(!isOutcomeId(body.id))return reply({error:'Notification not found'},404);
    const changed=await sql`UPDATE waitly_notices n SET read_at=coalesce(n.read_at,now()) FROM waitly_outcomes o WHERE n.id=${body.id}::uuid AND o.id=n.outcome_id AND o.owner_uid=${creator.uid} RETURNING n.id`;
@@ -35,5 +35,5 @@ export async function POST(req){
   const notices=await sql`SELECT id,outcome_id,kind,created_at,read_at,title,deadline,status FROM waitly_visible_notices WHERE owner_uid=${creator.uid} ORDER BY (read_at IS NULL) DESC,created_at DESC,id DESC LIMIT 30`;
   const counts=await sql`SELECT count(*)::integer AS unread FROM waitly_visible_notices WHERE owner_uid=${creator.uid} AND read_at IS NULL`;
   return reply({notices,unread:counts[0]?.unread||0});
- }catch(e){if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly notice operation failed:',e?.code||'unknown');return reply({error:'Activity updates unavailable. Try again later.'},503)}
+ }catch(e){if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly notice operation failed:',e?.code||'unknown');return reply({error:'Activity updates unavailable. Try again later.'},503)}
 }

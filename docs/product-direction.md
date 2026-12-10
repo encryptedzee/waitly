@@ -36,3 +36,6 @@ Survey, feedback and poll templates use the shared outcome register. Reusable co
 
 ## Durable follow-ups
 In-app notices are recorded by database triggers for recipient responses, milestones, issues and files. This is event-driven while browsers are closed; a separate daily production cron checks deadlines, not external project work. New notices group repeated events by outcome and kind. Near-deadline reminders retain the 24-hour window. Automatic device push and email remain independently gated. Public pilot still requires rate limiting, revocation, storage lifecycle, isolation and browser acceptance tests.
+
+## Protected pilot hardening
+Use purpose-separated hashed identifiers and atomic database limits to reduce abuse on response, authentication and storage routes. New limits are provisional and should be adjusted using authorized pilot observations. Preserve optional recipient accounts, current records and explicit opt-out. Do not enable public access until acceptance tests, revocation, data lifecycle and deployment security are complete.

@@ -1,4 +1,5 @@
 import {neon} from '@neondatabase/serverless';
+import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {randomUUID} from 'node:crypto';
 import {filesEnabled} from '../../../lib/file-policy.mjs';
 import {validateSurvey,validateAnswers,analyzeSurvey,validResponseKey} from '../../../lib/surveys.mjs';
@@ -16,9 +17,10 @@ export async function POST(req){
   let b;try{b=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
   if(!b||typeof b!=='object')return reply({error:'Invalid request'},400);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
-  const sql=neon(process.env.DATABASE_URL);
+  const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
   const managed=['manage_read','manage_update','manage_track','manage_survey_close'].includes(b.action);
   const creator=(managed||['create','list'].includes(b.action))?await requireCreator(req):null;
+  if(creator)await limitActor(sql,b.action==='create'?'create':'manage',creator.uid);
   if(b.action==='list'){
    const outcomes=await sql`SELECT id,mode,title,deadline,status,created_at,updated_at,completion_rule FROM waitly_outcomes WHERE owner_uid=${creator.uid} ORDER BY created_at DESC,id DESC LIMIT 100`;
    const counts=await sql`SELECT count(*)::integer AS total,count(*) FILTER (WHERE status IN ('pending','in_progress'))::integer AS active,count(*) FILTER (WHERE status='completed')::integer AS completed,count(*) FILTER (WHERE status IN ('pending','in_progress') AND deadline<=now())::integer AS overdue,count(*) FILTER (WHERE status IN ('pending','in_progress') AND deadline>now() AND deadline<=now()+interval '24 hours')::integer AS due_soon FROM waitly_outcomes WHERE owner_uid=${creator.uid}`;
@@ -44,6 +46,7 @@ export async function POST(req){
   const hash=managed?null:digest(b.token);
   const rows=managed?await sql`SELECT id,mode,title,description,deadline,status,created_at,updated_at,completed_at,completion_rule,share_ciphertext,NULL::uuid AS member_id,NULL::text AS member_name,NULL::text AS member_status,'owner' AS role FROM waitly_outcomes WHERE id=${b.id}::uuid AND owner_uid=${creator.uid}`:await sql`SELECT o.id,o.mode,o.title,o.description,o.deadline,o.status,o.created_at,o.updated_at,o.completed_at,o.completion_rule,m.id AS member_id,m.name AS member_name,m.status AS member_status,CASE WHEN o.owner_uid IS NULL AND o.owner_hash=${hash} THEN 'owner' WHEN m.id IS NOT NULL THEN 'participant' ELSE 'guest' END AS role FROM waitly_outcomes o LEFT JOIN waitly_participants m ON m.outcome_id=o.id AND m.token_hash=${hash} WHERE (o.owner_uid IS NULL AND o.owner_hash=${hash}) OR (o.completion_rule='single' AND o.guest_hash=${hash}) OR m.id IS NOT NULL`;
   if(!rows.length)return reply({error:'Link not found'},404);
+  if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
   const surveyRows=await sql`SELECT questions,target,relay,closed_at,close_reason FROM waitly_surveys WHERE outcome_id=${row.id}`;const surveyConfig=surveyRows[0]||null;
   if(['survey_submit','survey_status','manage_survey_close'].includes(b.action)){
@@ -96,5 +99,5 @@ export async function POST(req){
   let tracking=null;if(project){const items=await sql`SELECT position,title,state,note,updated_at FROM waitly_milestones WHERE outcome_id=${row.id} ORDER BY position`;const history=await sql`SELECT id,actor,kind,position,note,created_at FROM waitly_tracking_events WHERE outcome_id=${row.id} ORDER BY id DESC LIMIT 100`;tracking={project,items,events:history}}
   let survey=null;if(surveyConfig){const active=['pending','in_progress'].includes(row.status)&&!surveyConfig.closed_at,expired=Date.parse(row.deadline)<=Date.now(),open=active&&!expired,audience=row.completion_rule==='all'?'named':'open';survey={questions:surveyConfig.questions,target:surveyConfig.target,relay:audience==='open'&&surveyConfig.relay,open,audience,canClose:row.role==='owner'&&active,closeReason:surveyConfig.close_reason||(expired&&active?'expired':row.status==='cancelled'?'cancelled':null)};if(row.role==='owner'){const responses=await sql`SELECT r.answers,p.name AS member_name FROM waitly_survey_responses r LEFT JOIN waitly_participants p ON p.id=r.member_id WHERE r.outcome_id=${row.id} ORDER BY r.created_at,r.id`;const members=audience==='named'?await sql`SELECT p.id,p.name,EXISTS(SELECT 1 FROM waitly_survey_responses r WHERE r.outcome_id=p.outcome_id AND r.member_id=p.id) AS answered FROM waitly_participants p WHERE p.outcome_id=${row.id} ORDER BY p.name`:[];Object.assign(survey,{received:responses.length,analysis:analyzeSurvey(surveyConfig.questions,responses),members,responses:audience==='named'?responses:[]})}else if(row.role==='participant'){survey.submitted=row.member_status==='completed'}}
   return reply({outcome:row,events:surveyConfig&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,enabled:filesEnabled(),files:fileRows}:null});
- }catch(e){if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
+ }catch(e){if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }
