@@ -18,3 +18,6 @@ Run on the main production URL while deployment protection is enabled. Use only 
 | UX | Mobile and desktop; keyboard navigation; reduced-motion setting; loading/error/empty states. |
 
 Before public launch: prove application and hosting access controls; remove or restrict superseded deployments without losing activity history; rotate/revoke compromised links; complete malware scanning, file retention/deletion, abuse monitoring, rate-limit tuning, privacy/terms and suitable commercial hosting. Automatic email remains unconfigured. 
+
+## Refined interface checks
+Test at 360px, 390px, tablet and desktop widths; no horizontal overflow. Complete and backtrack through each creation wizard, including named participants beyond page one, ten questions, and twenty milestones. Validate hidden editor items before review. Backtrack through survey response questions and confirm previously entered answers remain. Check final submission, duplicate protection and Relay. Review zero-response and multi-option charts, long question labels, paginated comments, named responses, and manual closure. Verify two-step signup, email verification, sign-in/reset, workspace tabs and register pagination. Check keyboard and reduced-motion behavior. No screenshot-based visual approval yet.

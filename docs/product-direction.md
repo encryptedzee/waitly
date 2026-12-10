@@ -39,3 +39,6 @@ In-app notices are recorded by database triggers for recipient responses, milest
 
 ## Protected pilot hardening
 Use purpose-separated hashed identifiers and atomic database limits to reduce abuse on response, authentication and storage routes. New limits are provisional and should be adjusted using authorized pilot observations. Preserve optional recipient accounts, current records and explicit opt-out. Do not enable public access until acceptance tests, revocation, data lifecycle and deployment security are complete.
+
+## Compact glass-style interface
+Forest green identity with restrained frosted cards and blue/violet/amber accent colors. Creator wizard separates template, details, audience, questions/checklist (when needed), and review; editors paginate long participant and milestone lists and show one survey question at a time. Recipients answer one question at a time with back/continue, preserving answers in the current session until submission. Workspace uses Overview, Created, Received, and Updates; register pages seven activities. Survey analysis uses actual response counts, a color-coded donut and labeled bars, question selection, and paginated named responses/comments. Signup has two steps before existing email verification. No new backend behavior, payment features, or public access in this UI update. Browser visual QA remains required.
