@@ -61,3 +61,7 @@ In protected Pro example, enter a new instruction, review/edit, revise target/du
 
 ## Connect foundation QA
 Run Connect JavaScript and disposable database checks. Verify closed release, signed raw-body bytes, freshness, isolated encrypted secrets, Business-only owner scope, connection caps, immutable daily totals, duplicates and conflicts, revocation without data deletion, and missing-day reports. Browser check Business / Connections local example. No live ingress until migrations, trusted service roles, approved public endpoint configuration, retention, race and authenticated end-to-end checks pass. Never relax hosting protection to test.
+
+
+## Autopilot foundation QA
+Apply 018 in disposable DB. Verify closed defaults, current Business subscription and owned connection, explicit approval, duplicate assignment, pause/resume/cancel, 50 complete zero days vs missing data, low conversion and purchase trends, repeat alert cooldown, owner-only inbox reads, same-day idempotency, revoked access, and concurrent worker execution. Check Business Autopilot local example. Before live use, verify actual authenticated routes, full pilot caps/fairness and SQL/JS rule parity, cron-secret auth, scheduler throughput and cost, real signed source coverage, retention and organization isolation. No production migration, schedule registration or release gate activation from this package.
