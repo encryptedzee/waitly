@@ -30,3 +30,6 @@ Verify New Waitly opens a fresh composer; manual templates remain available from
 
 ## Measured Relay QA
 Create an open collection with Relay explicitly enabled. From a separate browser, open the original link, generate a Relay link before responding, open it in another browser, verify attributed visit, submit response, compare stats, and repeat visit/share to check dedup. Test not interested/undo, closed/expired/disabled links, wrong/cross-campaign source, named and private links; confirm no raw keys, identities or answers in share link or guest analytics. Test all five new text-only outreach templates, mobile layouts and light/dark. Never use real personal contact data during protected pilot. Before public rollout, review privacy consent, retention/deletion, link revocation, abuse controls and recipient access.
+
+### Outreach follow-up
+Test explicit typed outreach commands, no fabricated names/deadlines/targets, review/opt-in before create, and private project/document flows. Verify grouped anonymous answers and voluntarily supplied contact details are visible only to the authenticated owner. Simulate failed initial visit and rapid submission on a valid open Relay link; the response must still be accepted even if measurement is unavailable. Retry tracking, validate last response attribution, and check that non-Relay/named flows do not register visits.
