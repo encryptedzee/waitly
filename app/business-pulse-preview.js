@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Glyph from './glyph.js';
+import ConnectExample from './connect-example.js';
 import {connectionCatalog} from '../lib/business-monitoring.mjs';
 import {exampleReports,exampleThroughDate} from '../lib/business-monitoring-example.mjs';
 const reports=exampleReports();
@@ -14,6 +15,6 @@ export default function BusinessPulsePreview(){
  {tab!=='connections'&&<><label className="pulse-filter">Source <select value={source} onChange={e=>setSource(e.target.value)}><option value="all">All example sources</option>{[...new Set(reports.map(r=>r.connectionId))].map(id=><option key={id} value={id}>{sources[id]}</option>)}</select></label><p className="fine">Synthetic observations through {exampleThroughDate} · no live tracking.</p></>}
  {tab==='alerts'&&<div>{alerts.length?alerts.map(a=><article className="pulse-item" key={a.key}><Glyph name={a.kind==='data_gap'?'activity':'bell'} size={20}/><div><small>{a.source} · {a.product}</small><strong>{a.title}</strong><p>{a.detail}</p><p className="fine">Suggested action: {a.recommendation}</p></div></article>):<p>No example alerts for this source.</p>}</div>}
  {tab==='products'&&<div>{visible.map(r=><article className="pulse-item" key={JSON.stringify([r.connectionId,r.productId])}><Glyph name="chart" size={20}/><div><small>{sources[r.connectionId]} · {r.verifiedDays} verified example days</small><strong>{r.productName}</strong><p>{r.last7Days?r.last7Days.views+' views · '+r.last7Days.purchases+' purchases in seven days':'Insufficient data for seven-day totals'}</p></div></article>)}</div>}
- {tab==='connections'&&<div>{connectionCatalog.map(c=><article className="pulse-item" key={c.id}><Glyph name="grid" size={20}/><div><strong>{c.name}</strong><p>{c.scope}</p><small>Planned · authorization unavailable</small></div></article>)}</div>}
- <p className="fine">This preview runs deterministic rules on sample data. No external accounts, notifications, AI calls, product changes or scheduled jobs are active.</p></section>;
+ {tab==='connections'&&<div>{connectionCatalog.map(c=><article className="pulse-item" key={c.id}><Glyph name="grid" size={20}/><div><strong>{c.name}</strong><p>{c.scope}</p><small>{c.id==='webhook'?'Signed aggregate foundation · live activation unavailable':'Planned · authorization unavailable'}</small></div></article>)}</div>}
+ {tab==='connections'&&<ConnectExample/>}<p className="fine">This preview runs deterministic rules on sample data. No external accounts, notifications, AI calls, product changes or scheduled jobs are active.</p></section>;
 }

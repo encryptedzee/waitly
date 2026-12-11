@@ -57,3 +57,7 @@ Run Commercial database QA on a disposable PostgreSQL service: apply 016, verify
 
 ## Assistant workflow QA
 In protected Pro example, enter a new instruction, review/edit, revise target/duration/title/question/milestone, reject unsupported revisions, return from final review and approve locally. Verify no API/provider/outcome side effects in example. Verify Free home remains manual and authenticated Free assistant_publish and composer requests return 403. With disposable paid fixtures only, verify explicit approval, validated payload, current entitlement, owner isolation, same-operation retry, concurrent duplicate publish, changed payload conflict, encrypted receipt metadata hidden, normal manual creation, research quota rollback and link sharing. Verify a lost response does not create a duplicate on retry. Do not enable live provider execution until budget and provider settlement tests pass. Signed-in visual QA remains required.
+
+
+## Connect foundation QA
+Run Connect JavaScript and disposable database checks. Verify closed release, signed raw-body bytes, freshness, isolated encrypted secrets, Business-only owner scope, connection caps, immutable daily totals, duplicates and conflicts, revocation without data deletion, and missing-day reports. Browser check Business / Connections local example. No live ingress until migrations, trusted service roles, approved public endpoint configuration, retention, race and authenticated end-to-end checks pass. Never relax hosting protection to test.
