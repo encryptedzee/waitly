@@ -94,3 +94,7 @@ The protected Pro workspace example accepts original instructions locally using 
 
 ## Connect first implementation
 See docs/connect-protocol.md for the signed custom webhook contract, encrypted per-connection credential and owner-only Business data controls. Migration 017 is dormant by default; no deployment credentials or provider accounts are configured. The Business example can validate local synthetic daily aggregates. Signed source-declared coverage is distinct from independently verified tracking. Immutable snapshot and connection caps are temporary safeguards pending retention, corrections, organization scope, provider integrations and commercial validation. No live connection, AI call or automation is activated.
+
+
+## Autopilot initial responsibility engine
+See docs/autopilot-foundation.md. Migration 018 stores approved owner-scoped daily product monitoring responsibilities, daily execution history and deduplicated intelligence notices. Atomic database processing rechecks verified active Business access and connection revocation, with bounded per-owner and global runs. A protected, disabled worker route is prepared but no schedule is registered. The Business workspace includes a local approval, run, pause/resume/cancel and inbox example. No AI provider, live external action, real-time notifications or live scheduler activation. Proposed retention and limits require commercial acceptance and live tenant management remains outstanding.
