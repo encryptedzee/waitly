@@ -3,6 +3,8 @@ import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {readCommercialUsage} from '../../../lib/commercial-usage.mjs';
+import {aiConfigured,assistantModelExecutionReleased} from '../../../lib/ai-policy.mjs';
+import {mayUseAssistant} from '../../../lib/access-policy.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 const reply=(body,status=200,extra={})=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store',...extra}});
 export async function POST(req){try{
@@ -12,6 +14,6 @@ export async function POST(req){try{
  if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).length!==1||b.action!=='access')return reply({error:'Only account access reads are supported.'},400);
  const {uid}=await requireCreator(req);const sql=neon(process.env.DATABASE_URL);
  await limitRequest(sql,req,'account');await limitActor(sql,'account_owner',uid);
- const access=await readAccountAccess(sql,uid);const researchUsage=await readCommercialUsage(sql,uid);return reply({access:{...access,researchUsage}});
+ const access=await readAccountAccess(sql,uid);const researchUsage=await readCommercialUsage(sql,uid);let assistantModelAvailable=false;if(mayUseAssistant(access)&&assistantModelExecutionReleased&&aiConfigured()){const [s]=await sql`SELECT to_regclass('public.waitly_ai_attempts') IS NOT NULL AS ready`;assistantModelAvailable=s?.ready===true}return reply({access:{...access,researchUsage,assistantModelAvailable}});
  }catch(e){if([401,403,429,503].includes(e?.status))return reply({error:e.message},e.status,e.status===429?{'Retry-After':String(e.retryAfter||60)}:{});console.error('Account access unavailable:',e?.code||'unknown');return reply({error:'Account access unavailable. Paid features remain locked.'},503)}
 }
