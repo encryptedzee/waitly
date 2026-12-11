@@ -8,7 +8,7 @@ async function request(user,body){
 }
 const fmt=v=>new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 export default function CreatorInbox({user}){
- const [data,setData]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[open,setOpen]=useState(false);
+ const [data,setData]=useState(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[open,setOpen]=useState(true);
  const seq=useRef(0);
  async function load(action='list',id){
   const n=++seq.current;setBusy(true);setError('');
@@ -17,7 +17,7 @@ export default function CreatorInbox({user}){
  }
  useEffect(()=>{load();return()=>{seq.current++}},[user.uid]);
  return <><section className="panel inbox" aria-label="Activity updates">
-  <div className="inbox-heading"><div><span className="overline">ACTIVITY UPDATES</span><h2>{data?data.unread+' unread':busy?'Checking updates…':'Updates unavailable'}</h2><p className="fine">New responses, submissions, milestone reviews, reported issues and deadlines, in one place.</p></div><button className="button secondary small" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open&&!busy)load()}}>{open?'Hide updates':'View updates'}</button></div>
+  <div className="inbox-heading"><div><span className="overline">NOTIFICATIONS</span><h2>{data?data.unread+' unread':busy?'Checking updates…':'Updates unavailable'}</h2><p className="fine">New responses, submissions, milestone reviews, reported issues and deadlines, in one place.</p></div><button className="button secondary small" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open&&!busy)load()}}>{open?'Hide updates':'View updates'}</button></div>
   {error&&<div role="alert" className="error">{error} <button className="text-button" disabled={busy} onClick={()=>load()}>Retry</button></div>}
   {open&&<><div className="inbox-toolbar"><button className="text-button" disabled={busy} onClick={()=>load()}>↻ Refresh</button><button className="text-button" disabled={busy||!data?.unread} onClick={()=>load('read_all')}>Mark all as read</button></div>
    {busy&&!data?<p role="status" className="fine">Loading activity updates…</p>:data?.notices.length?data.notices.map(n=><div className="notice-row" key={n.id}><a href={'#manage='+n.outcome_id} className="notice-link"><span className={'notice-dot '+noticeTone(n.kind)} aria-hidden="true"/><div><strong>{noticeText(n.kind)}</strong><span>{n.title}</span><small>{fmt(n.created_at)}{!n.read_at?' · Unread':''}</small></div></a>{!n.read_at&&<button disabled={busy} className="text-button" onClick={()=>load('read',n.id)} aria-label={'Mark '+n.title+' as read'}>Mark read</button>}</div>):data&&<p className="muted">You're all caught up.</p>}

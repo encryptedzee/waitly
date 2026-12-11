@@ -24,3 +24,6 @@ Test at 360px, 390px, tablet and desktop widths; no horizontal overflow. Complet
 
 ## Appearance QA
 Check light/dark/system on desktop and mobile, guest survey links, project and upload pages, auth and composer, charts and status labels. Switch OS appearance while System is selected; manual override must remain fixed and persist after reload. Reset to System. Check browser storage blocked and keyboard focus. Verify contrast and all screenshots manually before public launch.
+
+## Navigation QA
+Verify New Waitly opens a fresh composer; manual templates remain available from it. My activities opens Overview and All activities with search/filter. Received and Inbox open directly with correct titles; Inbox updates visible initially. Check browser back/forward, reload of #workspace/created, #workspace/received and #workspace/updates, sign-in, old links, selected sidebar recent item, and mobile drawer. Confirm that no recipient or owner token route changes.

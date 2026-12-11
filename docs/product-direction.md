@@ -51,3 +51,6 @@ Replace indigo with a black/charcoal signature, warm-white canvas, a dark collap
 
 ## Adaptive monochrome (supersedes fixed Noir)
 Default follows the operating system/browser prefers-color-scheme live. The header Appearance selector offers System, Light, Dark, saved locally per browser. Light uses white and light gray, dark uses near-black and charcoal; semantic states and chart data remain distinguishable. The same theme covers creator and guest views; no account or server setting is required. No new AI, storage, or backend behavior.
+
+## Simplified outcome navigation
+New Waitly is the single creation entry (prompt-first; manual templates remain inside creation). My activities contains Overview and All activities with search/filter. Received is a separate saved-request destination. Inbox opens notices immediately and retains device settings. Recent activities are direct owner links; no redundant Home, Search, Templates or Overview top-level sidebar entries. Workspace subsections have distinct hashes for back/forward and reload, while existing #workspace, #o= and #manage= links remain supported. Search remains scoped to the latest 100 created activities, not global search. No new backend or AI feature.
