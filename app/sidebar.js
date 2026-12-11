@@ -3,7 +3,7 @@ import Glyph from './glyph.js';
 import {activeDestination} from '../lib/navigation.mjs';
 export default function Sidebar({collapsed,onToggle,view,tab,history,user,onNavigate,onLogout,activeId}){
  const active=activeDestination(view,tab);
- const items=[['activities','My activities','activity'],['received','Received','inbox'],['updates','Inbox','bell']];
+ const items=[['services','Services','grid'],['templates','Templates','image'],['activities','My activities','activity'],['received','Received','inbox'],['updates','Inbox','bell']];
  return <aside className={'waitly-sidebar '+(collapsed?'sidebar-closed':'')} aria-label="Workspace navigation">
  <div className="side-brand"><a href="#" onClick={e=>{e.preventDefault();onNavigate('compose')}}><span className="brandmark">w.</span><strong>waitly.</strong></a><button className="tool-button side-toggle" type="button" onClick={onToggle} title="Collapse navigation" aria-label="Collapse navigation"><Glyph name="sidebar" size={19}/></button></div>
  <nav className="side-nav" aria-label="Create and manage"><button type="button" className={'side-item side-new '+(active==='compose'?'active':'')} aria-current={active==='compose'?'page':undefined} onClick={()=>onNavigate('compose')}><Glyph name="plus" size={19}/><span>New Waitly</span></button><span className="side-section-label">WORKSPACE</span>{items.map(([key,label,icon])=><button key={key} type="button" className={'side-item '+(active===key?'active':'')} aria-current={active===key?'page':undefined} onClick={()=>onNavigate(key)}><Glyph name={icon} size={19}/><span>{label}</span></button>)}</nav>

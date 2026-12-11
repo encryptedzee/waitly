@@ -33,3 +33,6 @@ Create an open collection with Relay explicitly enabled. From a separate browser
 
 ### Outreach follow-up
 Test explicit typed outreach commands, no fabricated names/deadlines/targets, review/opt-in before create, and private project/document flows. Verify grouped anonymous answers and voluntarily supplied contact details are visible only to the authenticated owner. Simulate failed initial visit and rapid submission on a valid open Relay link; the response must still be accepted even if measurement is unavailable. Retry tracking, validate last response attribution, and check that non-Relay/named flows do not register visits.
+
+## Visual studio QA
+Test Services and Templates as distinct routes including back/forward and reload. Browse, preview and use each sample; edit all sample content before publish. Test product cards, theme change, photo upload and no-cover choice, invalid/oversize image handling, page vs recipient consistency, phone preview toggle, dark/light shell, responses and target/deadline, explicit sharing approval. Verify only owner or valid recipient token can read presentation. Test invalid presentation types/remote URL/SVG, storage quota, legacy private flows, and named prompt drafts without visual conversion. No sensitive or real customer photos during protected pilot.
