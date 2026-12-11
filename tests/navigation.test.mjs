@@ -3,3 +3,5 @@ test('workspace sections retain hash addresses without interpreting recipient or
 test('each screen has one primary sidebar destination',()=>{assert.equal(activeDestination('home','overview'),'compose');assert.equal(activeDestination('create','overview'),'services');assert.equal(activeDestination('workspace','overview'),'activities');assert.equal(activeDestination('workspace','created'),'activities');assert.equal(activeDestination('workspace','received'),'received');assert.equal(activeDestination('workspace','updates'),'updates');assert.equal(activeDestination('outcome','created'),null)});
 
 test('service directory and visual templates are distinct destinations',()=>{assert.equal(activeDestination('services','overview'),'services');assert.equal(activeDestination('studio','overview'),'services');assert.equal(activeDestination('templates','overview'),'templates')});
+
+test('plans have their own account destination',()=>assert.equal(activeDestination('plans','overview'),'plans'));

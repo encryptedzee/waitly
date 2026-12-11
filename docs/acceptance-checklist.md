@@ -36,3 +36,6 @@ Test explicit typed outreach commands, no fabricated names/deadlines/targets, re
 
 ## Visual studio QA
 Test Services and Templates as distinct routes including back/forward and reload. Browse, preview and use each sample; edit all sample content before publish. Test product cards, theme change, photo upload and no-cover choice, invalid/oversize image handling, page vs recipient consistency, phone preview toggle, dark/light shell, responses and target/deadline, explicit sharing approval. Verify only owner or valid recipient token can read presentation. Test invalid presentation types/remote URL/SVG, storage quota, legacy private flows, and named prompt drafts without visual conversion. No sensitive or real customer photos during protected pilot.
+
+## Multi-product and plans QA
+Create an offer from blank and from example. Add and save at least two products, edit the second, remove one, add another, upload distinct photos, then preview and publish. Check the recipient link shows every saved item and product-choice question; send a test inquiry and verify owner sees the selected product. Test six-item limit, cancel unsaved edit, no accidental form submission, mobile preview, both themes, media cap and old one-product pages. Verify Plans & pricing sidebar route, free return action and unavailable paid checkout; no payment or AI access changes.

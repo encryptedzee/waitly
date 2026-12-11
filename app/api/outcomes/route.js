@@ -5,7 +5,7 @@ import {filesEnabled} from '../../../lib/file-policy.mjs';
 import {validateSurvey,validateAnswers,analyzeSurvey,validResponseKey} from '../../../lib/surveys.mjs';
 import {validateMilestones,trackingAction} from '../../../lib/milestones.mjs';
 import {validRelayCode} from '../../../lib/relay.mjs';
-import {validatePresentation} from '../../../lib/studio.mjs';
+import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
 import {validateCover} from '../../../lib/cover-policy.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {sealShares,openShares,isOutcomeId} from '../../../lib/share-vault.mjs';
@@ -33,7 +33,7 @@ export async function POST(req){
   }
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
-   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validateCover(presentation.cover)}}catch(e){return reply({error:e.message},400)}
+   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validateCover(presentation.cover);for(const item of presentation.items)validateCover(item.photo);if(presentation.kind==='offer')survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions)},names)}}catch(e){return reply({error:e.message},400)}
    if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    if(survey&&(fileRequest||milestones.length))return reply({error:'Choose one collection workflow.'},400);
    const id=randomUUID(),owner=token(),guest=token(),members=names.map(name=>({name,token:token()})),rule=members.length?'all':'single';

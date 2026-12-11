@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {plans,planBillingActive} from '../lib/plans.mjs';test('plan cards are display-only during protected pilot',()=>{assert.deepEqual(plans.map(p=>p.id),['free','pro','business']);assert.equal(plans[0].price,0);assert.equal(planBillingActive,false)});
