@@ -21,3 +21,6 @@ Before public launch: prove application and hosting access controls; remove or r
 
 ## Refined interface checks
 Test at 360px, 390px, tablet and desktop widths; no horizontal overflow. Complete and backtrack through each creation wizard, including named participants beyond page one, ten questions, and twenty milestones. Validate hidden editor items before review. Backtrack through survey response questions and confirm previously entered answers remain. Check final submission, duplicate protection and Relay. Review zero-response and multi-option charts, long question labels, paginated comments, named responses, and manual closure. Verify two-step signup, email verification, sign-in/reset, workspace tabs and register pagination. Check keyboard and reduced-motion behavior. No screenshot-based visual approval yet.
+
+## Appearance QA
+Check light/dark/system on desktop and mobile, guest survey links, project and upload pages, auth and composer, charts and status labels. Switch OS appearance while System is selected; manual override must remain fixed and persist after reload. Reset to System. Check browser storage blocked and keyboard focus. Verify contrast and all screenshots manually before public launch.

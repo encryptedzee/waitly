@@ -48,3 +48,6 @@ A persistent collapsible sidebar, responsive mobile drawer, actual recent activi
 
 ## Noir visual direction
 Replace indigo with a black/charcoal signature, warm-white canvas, a dark collapsible sidebar and restrained frosted white cards. Reserve semantic colors for actual success, warnings, and distinct survey data. Keep the prompt-first interaction and manual alternatives unchanged. App icon fallback PNGs remain unchanged for installed app compatibility; the browser uses the new black vector mark.
+
+## Adaptive monochrome (supersedes fixed Noir)
+Default follows the operating system/browser prefers-color-scheme live. The header Appearance selector offers System, Light, Dark, saved locally per browser. Light uses white and light gray, dark uses near-black and charcoal; semantic states and chart data remain distinguishable. The same theme covers creator and guest views; no account or server setting is required. No new AI, storage, or backend behavior.
