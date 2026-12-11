@@ -27,3 +27,6 @@ Check light/dark/system on desktop and mobile, guest survey links, project and u
 
 ## Navigation QA
 Verify New Waitly opens a fresh composer; manual templates remain available from it. My activities opens Overview and All activities with search/filter. Received and Inbox open directly with correct titles; Inbox updates visible initially. Check browser back/forward, reload of #workspace/created, #workspace/received and #workspace/updates, sign-in, old links, selected sidebar recent item, and mobile drawer. Confirm that no recipient or owner token route changes.
+
+## Measured Relay QA
+Create an open collection with Relay explicitly enabled. From a separate browser, open the original link, generate a Relay link before responding, open it in another browser, verify attributed visit, submit response, compare stats, and repeat visit/share to check dedup. Test not interested/undo, closed/expired/disabled links, wrong/cross-campaign source, named and private links; confirm no raw keys, identities or answers in share link or guest analytics. Test all five new text-only outreach templates, mobile layouts and light/dark. Never use real personal contact data during protected pilot. Before public rollout, review privacy consent, retention/deletion, link revocation, abuse controls and recipient access.
