@@ -2,7 +2,8 @@ import {neon} from '@neondatabase/serverless';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {checkedDraft,draftSchema,parsePrompt} from '../../../lib/composer.mjs';
-import {aiConfigured} from '../../../lib/ai-policy.mjs';
+import {aiConfigured,assistantModelExecutionReleased} from '../../../lib/ai-policy.mjs';
+import {reviseRulesDraft} from '../../../lib/assistant-draft.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {mayUseAssistant} from '../../../lib/access-policy.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=30;
@@ -16,7 +17,8 @@ export async function POST(req){try{
  const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'composer');const {uid}=await requireCreator(req);await limitActor(sql,'compose_owner',uid);
  // Paid access is derived server-side; no request field can grant permission.
  if(!mayUseAssistant(await readAccountAccess(sql,uid)))return reply({error:'The assistant is not available in the Free workspace. Paid access has not launched.'},403);
- if(b.useAI!==true){if(b.previous)return reply({error:'Use manual editing to revise a rules-based draft.'},400);let draft;try{draft=parsePrompt(b.prompt)}catch(e){return reply({error:e.message},400)}return reply({draft,source:'rules'})}
+ if(b.useAI!==true){try{if(b.previous)return reply({...reviseRulesDraft(b.previous,b.prompt),source:'rules'});return reply({draft:parsePrompt(b.prompt),source:'rules',durationChanged:true})}catch(e){return reply({error:e.message},400)}}
+ if(!assistantModelExecutionReleased)return reply({error:'Live model execution is locked pending verified spending controls.'},503);
  if(!aiConfigured())return reply({error:'AI model access is not enabled. Use the text organizer instead.'},503);
  if(b.consent!==true)return reply({error:'Confirm permission to send your instruction to the model provider.'},400);
  let previous=null;try{if(b.previous)previous=checkedDraft(b.previous)}catch(e){return reply({error:e.message},400)}
