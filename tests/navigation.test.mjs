@@ -5,3 +5,5 @@ test('each screen has one primary sidebar destination',()=>{assert.equal(activeD
 test('service directory and visual templates are distinct destinations',()=>{assert.equal(activeDestination('services','overview'),'services');assert.equal(activeDestination('studio','overview'),'services');assert.equal(activeDestination('templates','overview'),'templates')});
 
 test('plans have their own account destination',()=>assert.equal(activeDestination('plans','overview'),'plans'));
+
+test('paid workspace previews remain under plan discovery',()=>assert.equal(activeDestination('plan-preview','overview'),'plans'));
