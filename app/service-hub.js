@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import Glyph from './glyph.js';
 import VisualPage from './visual-page.js';
-import {configs,examples,studioKinds,makeStudioDraft} from '../lib/studio.mjs';
+import {configs,examples,studioKinds,makeStudioDraft,pageQuestions} from '../lib/studio.mjs';
 import {templates as services} from '../lib/templates.mjs';
 const groups=[{label:'Business & opportunities',ids:['offer','service','job','find_work','community']},{label:'Collect & understand',ids:['survey','feedback','poll','files']},{label:'Work & decisions',ids:['milestones','approval','task','attendance','custom']}];
 export function ServiceHub({filesAvailable,onChoose}){
@@ -12,6 +12,6 @@ const filters=[['all','All examples'],['business','Business'],['people','People 
 const matches=(e,k)=>k==='all'||k==='business'&&['offer','service'].includes(e.kind)||k==='people'&&['job','find_work','community'].includes(e.kind)||k==='research'&&['survey','feedback','poll'].includes(e.kind);
 export function TemplateGallery({onChoose}){
  const [filter,setFilter]=useState('all'),[opened,setOpened]=useState(null);const e=examples.find(x=>x.id===opened);
- function preview(ex,compact){const d=makeStudioDraft(ex.kind,ex.id);return <VisualPage compact={compact} preview title={d.title} description={d.description} questions={d.questions} presentation={{...d,kind:ex.kind}}/>}
+ function preview(ex,compact){const d=makeStudioDraft(ex.kind,ex.id);return <VisualPage compact={compact} preview title={d.title} description={d.description} questions={pageQuestions(ex.kind,d)} presentation={{...d,kind:ex.kind}}/>}
  return <section className="workspace discovery"><span className="overline">TEMPLATE GALLERY</span><h1>Start from a finished example.</h1><p className="muted">Preview the page a recipient would see, then customize its content, style and response workflow.</p>{e?<><button className="text-button" onClick={()=>setOpened(null)}>← All examples</button><div className="gallery-preview"><div>{preview(e,false)}</div><aside><span className="overline">{configs[e.kind].label}</span><h2>{e.name}</h2><p className="muted">An illustrative, editable example. Replace the sample name, text, products and cover with your own before publishing.</p><button className="button" onClick={()=>onChoose(e.kind,e.id)}>Use this template →</button></aside></div></>:<><div className="gallery-filters" role="group" aria-label="Filter examples">{filters.map(([id,label])=><button key={id} type="button" className={'button secondary small '+(filter===id?'chosen':'')} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}</div><div className="gallery-grid">{examples.filter(e=>matches(e,filter)).map(ex=><article className="gallery-card" key={ex.id}><button type="button" className="gallery-thumb" onClick={()=>setOpened(ex.id)} aria-label={'Preview '+ex.name}>{preview(ex,true)}</button><div className="gallery-meta"><div><strong>{ex.name}</strong><small>{configs[ex.kind].label} · Example</small></div><button className="button secondary small" onClick={()=>setOpened(ex.id)}>Preview</button></div></article>)}</div></>}</section>
 }
