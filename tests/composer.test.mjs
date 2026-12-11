@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parsePrompt,checkedDraft,draftPayload} from '../lib/composer.mjs';
+import {aiConfigured} from '../lib/ai-policy.mjs';
+const future=new Date(Date.now()+86400000).toISOString();
+test('numbered survey questions become editable choices and written responses',()=>{const d=parsePrompt('Create a survey for 100 responses within 7 days.\n1. Satisfied? Yes, No\n2. Suggestions?');assert.equal(d.kind,'survey');assert.equal(d.target,100);assert.equal(d.days,7);assert.deepEqual(d.questions,[{prompt:'Satisfied?',type:'choice',options:['Yes','No']},{prompt:'Suggestions?',type:'text',options:[]}]);assert.equal(draftPayload(d,future,false).survey.target,100)});
+test('tracked project and named document collection preserve explicit input',()=>{const d=parsePrompt('Track a project within 2 weeks.\n1. Design\n2. Test');assert.equal(d.days,14);assert.deepEqual(draftPayload(d,future,false).milestones,['Design','Test']);const f=parsePrompt('Collect documents within 7 days.\nParticipants: A, B');assert.throws(()=>draftPayload(f,future,false));assert.deepEqual(draftPayload(f,future,true).participants,['A','B'])});
+test('unknown limits remain unset, invalid or unsupported drafts never create',()=>{const d=parsePrompt('Create a survey');assert.equal(d.target,0);assert.equal(d.days,0);assert.throws(()=>draftPayload(d,future,false));assert.throws(()=>checkedDraft({...d,kind:'execute'}));assert.throws(()=>draftPayload({...d,kind:'project',audience:'named'},future,false));assert.throws(()=>draftPayload(d,'',false))});
+test('AI fails closed without explicit gate, known model and OIDC',()=>{assert.equal(aiConfigured({}),false);assert.equal(aiConfigured({WAITLY_AI_ENABLED:'true',WAITLY_AI_MODEL:'google/gemini-3.5-flash-lite'}),false);assert.equal(aiConfigured({WAITLY_AI_ENABLED:'true',WAITLY_AI_MODEL:'google/gemini-3.5-flash-lite',VERCEL_OIDC_TOKEN:'test'}),true)});
