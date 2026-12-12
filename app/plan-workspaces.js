@@ -43,11 +43,8 @@ function ProWorkspaceExample(){const [mode,setMode]=useState('try');return <div 
 export function PaidWorkspacePreview({plan,section}){
  return <section className="workspace paid-workspace-preview"><div className="preview-mode-banner"><div><strong>{plan==='pro'?'Pro':'Business'} workspace preview</strong><p>Explore a sample experience. Your current subscription and access do not change.</p></div><a href="#plans" className="button secondary small">Back to plans</a></div>{plan==='pro'?<ProWorkspaceExample key="pro"/>:<BusinessPreview key="business" section={section}/>}</section>
 }
-export function AccountWorkspace({access,accessError,filesAvailable,onChoose,onCreated,renderShares,counts,activityLoading,activityError}){
+export function AccountWorkspace({access,accessError,filesAvailable,onChoose,counts,activityLoading,activityError}){
  const mode=workspaceMode(access);
- // Future paid sessions are routed independently of the public preview.
- // Never substitute scripted examples for a live paid feature.
- if(mode!=='free'&&access?.assistant===true&&!accessError)return <section className="workspace"><span className="overline">PERSONAL ASSISTANT</span><SmartComposer filesAvailable={filesAvailable} onManual={()=>location.hash='services'} onCreated={onCreated} renderShares={renderShares} aiAvailable={access?.assistantModelAvailable===true}/></section>;
- if(mode!=='free')return <section className="workspace"><span className="overline">{mode==='pro'?'PRO':'BUSINESS'} WORKSPACE</span><h1>{mode==='pro'?'Your personal assistant':'Your organization workspace'}</h1><p className="notice">Your plan is recognized. Paid functionality is not released yet; manual creation remains available.</p><div className="buttons"><a className="button" href="#services">Create manually</a><a className="button secondary" href="#workspace">My activities</a></div></section>;
- return <>{accessError&&<p className="notice account-access-notice" role="status">Subscription status could not be refreshed. Manual access remains available; paid features are locked.</p>}<ManualHome filesAvailable={filesAvailable} onChoose={onChoose} counts={counts} activityLoading={activityLoading} activityError={activityError}/></>
+ return <>{accessError&&<p className="notice account-access-notice" role="status">Subscription status could not be refreshed. Manual access remains available; paid features are locked.</p>}{mode!=='free'&&!access?.assistant&&<p className="notice account-access-notice">Your plan is recognized. Some paid functionality is not released yet; manual creation remains available.</p>}<ManualHome filesAvailable={filesAvailable} onChoose={onChoose} counts={counts} activityLoading={activityLoading} activityError={activityError}/></>
+
 }
