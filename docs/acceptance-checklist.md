@@ -81,3 +81,7 @@ Private-preview exact email invitations and exact same-origin checks remain in f
 
 ## Team workspace QA
 Verify migration 020 in disposable PostgreSQL, invitation email binding, single-use/expiration, role boundaries, owner revocation after downgrade, cross-team isolation, owner subscription expiry, and no access to private Core records. Verify authenticated browser invitation flow and team UI after auth incident resolved. No real invitations or paid activation before acceptance. Test concurrency and retention limits before release.
+
+
+## Billing lifecycle acceptance
+Exercise closed gates, exact USD price/period, receipt identity and owner binding, duplicate retry without budget reset, overlapping upgrade rejection, queued renewal, expiry, legacy isolation, customer history and reversal with cost settlement in disposable DB. Provider-specific checkout, signed notifications, independent receipt verification, least-privilege importer, payment/event reconciliation and concurrency, cancellation and refunds, rollover across workers, and real cost measurements must be verified before live billing. No live charge, provider secret, entitlement or schedule activation in this package.
