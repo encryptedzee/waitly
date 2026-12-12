@@ -117,3 +117,7 @@ Verify isolated test records, server prices, owner and transaction binding, no a
 
 ## Paddle live reconciliation acceptance
 Verify owner binding, sandbox exclusion, monthly period and amount checks, separate net settlement evidence, idempotent payment/renewal import, pre-import reversal tombstone, cancellation retaining paid period, reversal after receipt lock, no provider writes, and no public reconciliation endpoint. Actual provider setup, live checkout/binding provisioning, settlement evidence audit, restricted operator role, automated reconciliation and partial/disputed event handling remain required.
+
+
+## Live checkout pilot acceptance
+Migration 031: test closed release, owner binding, provider email proof, exact transaction, hosted portal identity, lease fences, discovery pagination review, fresh approved settlement evidence, no unverified access, and refund after checkout/import lock. Actual merchant, sandbox, settlement, operator authorization, cancellation/partial adjustment, throughput, live provider and browser acceptance remain mandatory. See docs/live-commercial-pilot.md.

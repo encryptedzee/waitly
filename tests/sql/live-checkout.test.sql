@@ -1,0 +1,48 @@
+\set ON_ERROR_STOP on
+CREATE FUNCTION pg_temp.live_assert(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'Live checkout assertion: %',msg; END IF; END $$;
+BEGIN;
+UPDATE waitly_live_checkout_settings SET checkout_enabled=false,portal_enabled=false,watch_enabled=false;
+UPDATE waitly_billing_settings SET receipt_import_enabled=false;
+UPDATE waitly_commercial_settings SET paid_entitlements_enabled=false,paid_spend_enabled=false;
+DO $$
+DECLARE u text:='neon:live-owner'; a uuid:=gen_random_uuid(); l uuid; s text:='sub_'||repeat('a',26); c text:='ctm_'||repeat('b',26); t text:='txn_'||repeat('c',26); p text:='pri_'||repeat('d',26); adj text:='adj_'||repeat('e',26); h text:=repeat('1',64); ev text:=repeat('2',64); proof text:=repeat('3',64); start_at timestamptz:=now()-interval '1 day'; end_at timestamptz; j jsonb; payload jsonb;
+BEGIN
+ end_at:=((start_at AT TIME ZONE 'UTC')+interval '1 month') AT TIME ZONE 'UTC';
+ PERFORM pg_temp.live_assert(NOT waitly_live_checkout_allowed(),'closed checkout');
+ PERFORM pg_temp.live_assert(waitly_live_checkout_start(u,a,'pro',p,h)='disabled','closed start');
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_claim(gen_random_uuid())->>'status'='disabled','closed worker');
+ UPDATE waitly_live_checkout_settings SET checkout_enabled=true,portal_enabled=true,watch_enabled=true;
+ UPDATE waitly_paddle_reconcile_settings SET enabled=true;
+ UPDATE waitly_billing_settings SET receipt_import_enabled=true;
+ UPDATE waitly_commercial_settings SET paid_entitlements_enabled=true;
+ PERFORM pg_temp.live_assert(waitly_live_checkout_allowed(),'all checkout gates');
+ PERFORM pg_temp.live_assert(waitly_live_checkout_start(u,a,'pro',p,h)='started','start');
+ PERFORM pg_temp.live_assert(waitly_live_checkout_start(u,gen_random_uuid(),'pro',p,h)='existing','no duplicate');
+ PERFORM pg_temp.live_assert(NOT waitly_live_checkout_attach('neon:foreign',a,t),'owner isolation');
+ PERFORM pg_temp.live_assert(waitly_live_checkout_attach(u,a,t),'attach');
+ l:=gen_random_uuid();j:=waitly_paddle_watch_claim(l);
+ PERFORM pg_temp.live_assert(j->>'kind'='bind','claim binding');
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',gen_random_uuid(),jsonb_build_object('kind','bind','subscriptionId',s,'customerId',c,'evidence',ev))='stale','lease fence');
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',l,jsonb_build_object('kind','bind','subscriptionId',s,'customerId',c,'evidence',ev))='bound','bind provider');
+ PERFORM pg_temp.live_assert(NOT EXISTS(SELECT 1 FROM waitly_account_subscriptions WHERE owner_uid=u),'binding not entitlement');
+ l:=gen_random_uuid();j:=waitly_paddle_watch_claim(l);
+ PERFORM pg_temp.live_assert(j->>'kind'='discover','discover');
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',l,jsonb_build_object('kind','discover','ids',jsonb_build_array(t),'complete',true))='discovered','discovery');
+ l:=gen_random_uuid();j:=waitly_paddle_watch_claim(l);
+ PERFORM pg_temp.live_assert(j->>'kind'='inspect','inspect');
+ payload:=jsonb_build_object('kind','payment','grossMinor',900,'providerNetMinor',805,'start',start_at,'end',end_at,'evidence',ev);
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',l,payload)='awaiting_settlement','independent proof needed');
+ PERFORM pg_temp.live_assert(NOT EXISTS(SELECT 1 FROM waitly_account_subscriptions WHERE owner_uid=u),'no unverified access');
+ PERFORM pg_temp.live_assert(waitly_paddle_approve_settlement(t,ev,proof,806,30)='invalid','overstated net');
+ PERFORM pg_temp.live_assert(waitly_paddle_approve_settlement(t,ev,proof,800,30)='approved','approved evidence');
+ l:=gen_random_uuid();j:=waitly_paddle_watch_claim(l);
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',l,payload)='imported','fresh evidence matches approval');
+ PERFORM pg_temp.live_assert((SELECT status='active' FROM waitly_account_subscriptions WHERE owner_uid=u),'verified funded access');
+ UPDATE waitly_live_checkout_settings SET checkout_enabled=false;
+ UPDATE waitly_billing_settings SET receipt_import_enabled=false;
+ UPDATE waitly_paddle_watch SET next_at=now()-interval '1 second' WHERE transaction_id=t;
+ l:=gen_random_uuid();j:=waitly_paddle_watch_claim(l);
+ PERFORM pg_temp.live_assert(waitly_paddle_watch_finish(j->>'key',l,jsonb_build_object('kind','reverse','adjustmentId',adj,'reason','refund','evidence',h))='reversed','reversal after checkout/import closed');
+ PERFORM pg_temp.live_assert((SELECT status='revoked' FROM waitly_account_subscriptions WHERE owner_uid=u),'revoked exact period');
+END $$;
+ROLLBACK;

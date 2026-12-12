@@ -1,0 +1,9 @@
+'use client';
+import {useState,useRef} from 'react';
+import Script from 'next/script';
+export default function LiveCheckout({token,transactionId,plan}){
+ const [ready,setReady]=useState(false),[error,setError]=useState(''),[confirmed,setConfirmed]=useState(false);const initialized=useRef(false),opened=useRef(false);
+ function init(){if(initialized.current)return;try{window.Paddle.Initialize({token});initialized.current=true;setReady(true)}catch{setError('Checkout could not load.')}}
+ function open(){if(!ready||!confirmed||opened.current)return;opened.current=true;try{window.Paddle.Checkout.open({transactionId,settings:{displayMode:'overlay',allowLogout:false,successUrl:location.origin+'/#plans'}})}catch{opened.current=false;setError('Checkout could not open.')}}
+ return <main className="workspace"><section className="panel ops-panel"><h1>Subscribe to Waitly {plan==='pro'?'Pro':'Business'}</h1><p className="plan-price"><strong>{plan==='pro'?'$9':'$29'}</strong> USD / month before tax</p><p>Paddle shows the final price and recurring payment terms. Use the verified email of your Waitly account. Your paid workspace activates only after payment and settlement have been verified; this can take time. Manage cancellation and payment details through the provider.</p><label className="ops-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I understand the recurring charge and settlement verification requirement.</label><Script src="https://cdn.paddle.com/paddle/v2/paddle.js" strategy="afterInteractive" onReady={init} onError={()=>setError('Checkout script unavailable.')}/>{error&&<p className="error" role="alert">{error}</p>}<div className="buttons"><button type="button" className="button" onClick={open} disabled={!ready||!confirmed}>Continue to secure checkout</button><a href="/#plans" className="button secondary">Return to plans</a></div></section></main>
+}
