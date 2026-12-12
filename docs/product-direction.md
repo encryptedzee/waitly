@@ -110,3 +110,7 @@ Daylight uses cool light surfaces and blue primary actions; Midnight uses navy s
 
 ## Business team workspace
 Migration 020 adds owner-sponsored team membership and a shared assignment register with owner/admin/member/viewer roles. Single-use invitations are bound to a verified email hash and expire after 48 hours; codes are manually shared, not emailed. Only owners invite/remove members; owners/admins assign work; members update assigned work; viewers read shared assignments. Owner subscription, membership and team ownership are rechecked in SQL. Personal Core records, files, connected data, AI budgets and private links are not shared. Candidate limits: one owned team, 20 members, 500 retained tasks, 100 retained invitations. All activation gates remain closed, and no paid subscriptions are provisioned. Team-wide Core sharing, quota allocation, employee reporting, retention and billing remain separate release work.
+
+
+## Verified subscription periods
+See docs/billing-lifecycle.md. Migration 021 provides the disabled trusted-receipt lifecycle, distinct budget per nonoverlapping paid period, queued renewal/next-period change, cancellation record, reversal and owner-filtered receipt history. No provider or customer write path is enabled. Billing import privileges, due-period scheduler/authorization integration, actual provider confirmation, refunds and commercial cost verification remain mandatory. Prices and cost ceilings are provisional.
