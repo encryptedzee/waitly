@@ -22,7 +22,11 @@ export async function POST(req){try{
  if(b.action==='list'&&keys==='action'){
   const assignments=await sql`SELECT a.id,a.connection_id,a.product_id,a.label,a.status,a.approved_at,a.next_run_date,a.last_run_date,c.status AS connection_status FROM waitly_monitor_assignments a JOIN waitly_connections c ON c.id=a.connection_id AND c.owner_uid=a.owner_uid WHERE a.owner_uid=${uid} ORDER BY a.approved_at DESC LIMIT 50`;
   const notices=await sql`SELECT r.assignment_id,a.label,r.run_date,r.through_date,r.source_days,r.week_views,r.week_purchases,r.prior_purchases,r.notified_kinds,r.read_at FROM waitly_monitor_runs r JOIN waitly_monitor_assignments a ON a.id=r.assignment_id WHERE a.owner_uid=${uid} AND cardinality(r.notified_kinds)>0 ORDER BY r.run_date DESC,r.assignment_id LIMIT 100`;
-  return reply({assignments,notices,released:autopilotReleased&&connectReleased,limits:autopilotLimits});
+  const access=await readAccountAccess(sql,uid);let permitted=false;
+  if(autopilotReleased&&connectReleased&&mayUseBusinessMonitoring(access)){
+   const [gate]=await sql`SELECT waitly_autopilot_allowed(${uid}) AS allowed`;permitted=gate?.allowed===true;
+  }
+  return reply({assignments,notices,released:autopilotReleased&&connectReleased,canCreate:permitted,limits:autopilotLimits});
  }
  if(b.action==='read'&&keys==='action,id,runDate'&&validConnectId(b.id)&&typeof b.runDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(b.runDate)){
   const [r]=await sql`SELECT waitly_read_monitor_notice(${uid},${b.id}::uuid,${b.runDate}::date) AS ok`;return r?.ok?reply({ok:true}):reply({error:'Notice not found'},404);

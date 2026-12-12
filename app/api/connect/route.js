@@ -22,7 +22,12 @@ export async function POST(req){try{
  // or release shutdown. Secrets never appear in list or report responses.
  if(b.action==='list'&&keys==='action'){
   const rows=await sql`SELECT id,provider,label,status,created_at,revoked_at,last_received_at FROM waitly_connections WHERE owner_uid=${uid} ORDER BY created_at DESC LIMIT 20`;
-  return reply({connections:rows,released:connectReleased,limits:connectLimits});
+  const access=await readAccountAccess(sql,uid);
+  let permitted=false;
+  if(connectReleased&&access.plan==='business'&&mayUseConnections(access)&&connectionVaultReady()){
+   const [gate]=await sql`SELECT waitly_connect_allowed(${uid}) AS allowed`;permitted=gate?.allowed===true;
+  }
+  return reply({connections:rows,released:connectReleased,canCreate:permitted,canReport:permitted&&mayUseBusinessMonitoring(access),limits:connectLimits});
  }
  if(b.action==='revoke'&&keys==='action,id'&&validConnectId(b.id)){
   const [r]=await sql`SELECT waitly_revoke_connection(${uid},${b.id}::uuid) AS ok`;return r?.ok?reply({ok:true}):reply({error:'Connection not found or already revoked'},404);
@@ -35,6 +40,13 @@ export async function POST(req){try{
   const [r]=await sql`SELECT waitly_create_connection(${uid},${id}::uuid,${b.label},${cipher}) AS result`;
   if(r?.result!=='created')return reply({error:r?.result==='limit'?'Connection allowance reached.':'Connections are unavailable.'},r?.result==='limit'?409:403);
   return reply({id,provider:'webhook',label:b.label,endpoint:'/api/connect/webhook/'+id,signingSecret:secret,warning:'Copy the signing secret now; it is not shown again.'},201);
+ }
+ if(b.action==='products'&&keys==='action,id'&&validConnectId(b.id)){
+  if(!mayUseBusinessMonitoring(access))return reply({error:'Business monitoring is not released.'},403);
+  const [gate]=await sql`SELECT waitly_connect_allowed(${uid}) AS allowed`;
+  if(gate?.allowed!==true)return reply({error:'Connection unavailable'},403);
+  const rows=await sql`SELECT DISTINCT ON(s.product_id) s.product_id,s.product_name,s.observed_date FROM waitly_product_snapshots s JOIN waitly_connections c ON c.id=s.connection_id WHERE c.id=${b.id}::uuid AND c.owner_uid=${uid} AND c.status='active' ORDER BY s.product_id,s.observed_date DESC LIMIT 200`;
+  return reply({products:rows});
  }
  if(b.action==='report'&&keys==='action,id,productId'&&validConnectId(b.id)&&validProductId(b.productId)){
   if(!mayUseBusinessMonitoring(access))return reply({error:'Business monitoring is not released.'},403);
