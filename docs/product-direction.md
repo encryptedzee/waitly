@@ -114,3 +114,7 @@ Migration 020 adds owner-sponsored team membership and a shared assignment regis
 
 ## Verified subscription periods
 See docs/billing-lifecycle.md. Migration 021 provides the disabled trusted-receipt lifecycle, distinct budget per nonoverlapping paid period, queued renewal/next-period change, cancellation record, reversal and owner-filtered receipt history. No provider or customer write path is enabled. Billing import privileges, due-period scheduler/authorization integration, actual provider confirmation, refunds and commercial cost verification remain mandatory. Prices and cost ceilings are provisional.
+
+
+## Shopify native catalog connector
+Migration 023 and Operations / Connect add a closed, read-only standalone Shopify authorization and catalog path. Expiring credentials, durable state, per-store leases and owner-bound encryption precede manual catalog retrieval. Catalog data must not enter complete product activity snapshots. See docs/shopify-connector.md for provider approval and analytics prerequisites.
