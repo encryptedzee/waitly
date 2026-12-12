@@ -36,7 +36,7 @@ jobs:
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Apply required schema in disposable database
         run: |
-          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/010_surveys.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql db/020_team_workspace.sql db/021_billing_lifecycle.sql db/023_shopify_catalog.sql db/024_ga_connection.sql db/025_native_product_mapping.sql; do
+          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/010_surveys.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql db/020_team_workspace.sql db/021_billing_lifecycle.sql db/023_shopify_catalog.sql db/024_ga_connection.sql db/025_native_product_mapping.sql db/026_native_autopilot.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Research quota and spending ledger tests
@@ -61,3 +61,5 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/ga-connection.test.sql
       - name: Native product mapping and authorization lifecycle tests
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/native-product-mapping.test.sql
+      - name: Native daily monitoring and stopped-run fencing tests
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/native-autopilot.test.sql

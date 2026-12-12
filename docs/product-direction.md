@@ -126,3 +126,7 @@ Migration 024 introduces a closed owner-bound GA4 authorization and manual item 
 
 ## Unified native product reporting
 Migration 025 adds owner-confirmed Shopify-to-GA4 item associations and private on-demand quantity-based insights. Connection epochs, recent catalog, exact item IDs and report leases prevent stale or cross-owner data from being joined. No native observations are promoted to complete monitoring snapshots. See docs/native-intelligence.md.
+
+
+## Native daily Autopilot reviews
+Migration 026 adds persistent, owner-approved daily reviews for confirmed native product mappings, a capped private execution ledger, and an authenticated scheduler entry point. Reports are quantity-based with explicitly unverified coverage. Pause/cancel fence in-flight publication; no automatic external actions. See docs/native-autopilot.md for pending scheduler, provider, catalog freshness and renewal requirements.

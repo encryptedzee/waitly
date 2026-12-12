@@ -97,3 +97,7 @@ Verify OAuth state and PKCE, verified-session property binding, exact scope, fix
 
 ## Native intelligence acceptance
 Verify active current catalog, explicit mapping, exact item IDs, duplicate prevention, authorization epoch invalidation, owner isolation, shared Analytics rate bounds, removal during a report, downgrade, quality/missing-row handling and absence of monitoring snapshots. Live authorization, mapping accuracy, instrumentation evidence, scheduling and automated notifications remain required before native monitoring activation.
+
+
+## Native Autopilot acceptance
+Verify gated daily claim, mapping/owner isolation, one attempt per day, caps, pause/cancel and resume fencing, cooldown, private history, missing-data semantics, no fabricated snapshots. Test concurrency, crash expiry, actual provider refresh, shared rate limits, scheduled cadence, catalog renewal, billing projection rollover, data retention, and live browser/worker acceptance before activation. No schedule is registered by this package.
