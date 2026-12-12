@@ -77,3 +77,7 @@ Check actual Core counts and operations records, account switching, zero vs unav
 
 ## Authentication incident diagnostics
 Private-preview exact email invitations and exact same-origin checks remain in force. Local auth rejection bodies contain a fixed top-level code, safe message and random reference. Runtime failure records use only the fixed operation, status, stage, category and reference; never log submitted email/password/OTP, request data, cookies, secrets or upstream error messages. Provider responses retain their cookies. Health exposes a boolean comparing the configured origin with the requested URL. Verify real invited sign-in, sign-up, OTP verification, reset and session reads on the production alias using a controlled account. Noninvited addresses must remain rejected; do not change email verification or allowlist automatically. Unit tests verify diagnostic categories but do not authenticate a real account.
+
+
+## Team workspace QA
+Verify migration 020 in disposable PostgreSQL, invitation email binding, single-use/expiration, role boundaries, owner revocation after downgrade, cross-team isolation, owner subscription expiry, and no access to private Core records. Verify authenticated browser invitation flow and team UI after auth incident resolved. No real invitations or paid activation before acceptance. Test concurrency and retention limits before release.
