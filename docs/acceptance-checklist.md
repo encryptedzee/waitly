@@ -73,3 +73,7 @@ Verify mobile and desktop, light/dark, signed-in Core real counts and error stat
 
 ## Operations workspace acceptance
 Check actual Core counts and operations records, account switching, zero vs unavailable states, same-origin requests, free/expired account history and disabled create controls, explicit revoke/cancel confirmation, product selection/report scoping, notice read and pause/resume. Test one-time credential visibility, no storage persistence, no example data in real management routes, keyboard and mobile layouts in Daylight/Midnight. Paid write and report paths remain gated; use only isolated fixtures until verified release. Verify production auth and existing links after deploy.
+
+
+## Authentication incident diagnostics
+Private-preview exact email invitations and exact same-origin checks remain in force. Local auth rejection bodies contain a fixed top-level code, safe message and random reference. Runtime failure records use only the fixed operation, status, stage, category and reference; never log submitted email/password/OTP, request data, cookies, secrets or upstream error messages. Provider responses retain their cookies. Health exposes a boolean comparing the configured origin with the requested URL. Verify real invited sign-in, sign-up, OTP verification, reset and session reads on the production alias using a controlled account. Noninvited addresses must remain rejected; do not change email verification or allowlist automatically. Unit tests verify diagnostic categories but do not authenticate a real account.
