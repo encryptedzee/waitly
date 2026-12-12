@@ -1,0 +1,43 @@
+name: Amplify database QA
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  amplify-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: waitly_ci
+          POSTGRES_USER: waitly_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGDATABASE: waitly_ci
+      PGUSER: waitly_ci
+      PGPASSWORD: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Apply Relay and Amplify in disposable database
+        run: |
+          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/010_surveys.sql db/013_measured_relay.sql db/022_amplify.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Channel attribution, ownership and opt-out tests
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/amplify.test.sql

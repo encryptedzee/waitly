@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {amplifyRequest,measuredResponseRate,amplifyChannelLimit} from '../lib/amplify-policy.mjs';
+import {parseRecipientHash} from '../lib/relay.mjs';
+const id='00000000-0000-4000-8000-000000000001',channelId='00000000-0000-4000-8000-000000000002';
+test('strict owner management request shape and supported channel kinds',()=>{assert.equal(amplifyChannelLimit,12);assert.deepEqual(amplifyRequest({action:'list'}),{action:'list'});assert.equal(amplifyRequest({action:'create',id,label:'December survey',kind:'email'}).kind,'email');assert.deepEqual(amplifyRequest({action:'share',id,channelId}),{action:'share',id,channelId});for(const b of [{action:'list',ownerUid:'neon:other'},{action:'create',id,label:'Bad',kind:'send'},{action:'create',id,label:' Bad',kind:'email'},{action:'share',id,channelId:'bad'},{action:'report',id:'bad'}])assert.throws(()=>amplifyRequest(b))});
+test('channel codes reuse existing safe recipient hash format',()=>{assert.deepEqual(parseRecipientHash('#o='+'a'.repeat(43)+'&r='+channelId),{token:'a'.repeat(43),source:channelId})});
+test('matched response rate distinguishes zero denominator and invalid counts',()=>{assert.equal(measuredResponseRate(0,0),null);assert.equal(measuredResponseRate(3,1),33.3);assert.equal(measuredResponseRate(5,0),0);assert.throws(()=>measuredResponseRate(1,2));assert.throws(()=>measuredResponseRate(-1,0))});
