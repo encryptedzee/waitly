@@ -118,3 +118,7 @@ See docs/billing-lifecycle.md. Migration 021 provides the disabled trusted-recei
 
 ## Shopify native catalog connector
 Migration 023 and Operations / Connect add a closed, read-only standalone Shopify authorization and catalog path. Expiring credentials, durable state, per-store leases and owner-bound encryption precede manual catalog retrieval. Catalog data must not enter complete product activity snapshots. See docs/shopify-connector.md for provider approval and analytics prerequisites.
+
+
+## Native Google Analytics reports
+Migration 024 introduces a closed owner-bound GA4 authorization and manual item reporting path. Real reports use property-local dates and item quantities; missing values are unavailable, not zero. Catalog and GA item IDs are not assumed equivalent. No report becomes a complete monitoring snapshot. See docs/ga-connector.md for activation requirements.

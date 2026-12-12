@@ -89,3 +89,7 @@ Exercise closed gates, exact USD price/period, receipt identity and owner bindin
 
 ## Shopify native catalog acceptance
 Verify closed gates, strict store host, callback HMAC/browser state/current verified owner, one-time exchange, exact read_products scope, expiring offline credentials, encrypted token rotation, concurrent lease, revocation/downgrade and bounded catalog reads. Real Shopify app registration, security/IP allowlist, callback acceptance, install/uninstall/compliance events, refresh/recovery and authenticated browser tests remain required. No product analytics or scheduler activation from catalog access.
+
+
+## Native Analytics acceptance
+Verify OAuth state and PKCE, verified-session property binding, exact scope, fixed provider endpoints, grant encryption and lease/revocation, timezone boundaries, missing rows, sampling/thresholding/truncation and no automatic snapshots. Real Google consent, app verification, property permissions, refresh recovery, rate budgets and instrumentation coverage remain required. Cross-provider ID mapping and continuous monitoring are separate acceptance tasks.
