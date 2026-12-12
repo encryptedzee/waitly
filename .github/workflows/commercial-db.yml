@@ -36,7 +36,7 @@ jobs:
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Apply required schema in disposable database
         run: |
-          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/010_surveys.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql; do
+          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/010_surveys.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql db/020_team_workspace.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Research quota and spending ledger tests
@@ -51,3 +51,5 @@ jobs:
         run: bash tests/sql/autopilot-race.sh
       - name: Assistant reservation and generation receipt tests
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/assistant-metering.test.sql
+      - name: Team access and invitation tests
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/team-workspace.test.sql
