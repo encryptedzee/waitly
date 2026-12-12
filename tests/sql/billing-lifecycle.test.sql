@@ -5,7 +5,7 @@ BEGIN;
 -- Test the closed billing gates from an explicit initial state.
 UPDATE waitly_billing_settings SET receipt_import_enabled=false;
 UPDATE waitly_commercial_settings SET paid_entitlements_enabled=false,paid_spend_enabled=false;
-DO $
+DO $$
 DECLARE u text:='neon:bill-owner'; x text:='neon:bill-other'; y text:='neon:bill-expired'; old_owner text:='neon:bill-legacy';
  a timestamptz:=now()-interval '1 day'; b timestamptz; c timestamptz; prior timestamptz; e timestamptz; op uuid:=gen_random_uuid();
 BEGIN
