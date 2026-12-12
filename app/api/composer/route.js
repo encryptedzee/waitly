@@ -4,6 +4,7 @@ import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {checkedDraft,draftSchema,parsePrompt} from '../../../lib/composer.mjs';
 import {aiConfigured,assistantModelExecutionReleased} from '../../../lib/ai-policy.mjs';
 import {reviseRulesDraft} from '../../../lib/assistant-draft.mjs';
+import {assistantSpendStore,meteredDraft,draftModel,draftOutputLimit} from '../../../lib/assistant-metering.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {mayUseAssistant} from '../../../lib/access-policy.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=30;
@@ -23,9 +24,12 @@ export async function POST(req){try{
  if(b.consent!==true)return reply({error:'Confirm permission to send your instruction to the model provider.'},400);
  let previous=null;try{if(b.previous)previous=checkedDraft(b.previous)}catch(e){return reply({error:e.message},400)}
  await limitActor(sql,'ai_owner',uid);await limitActor(sql,'ai_global','all');
- const response=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN,'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(22000),body:JSON.stringify({model:process.env.WAITLY_AI_MODEL,messages:[{role:'system',content:instructions},{role:'user',content:JSON.stringify({instruction:b.prompt,previousDraft:previous})}],max_tokens:3500,stream:false,response_format:{type:'json_schema',json_schema:{name:'waitly_draft',schema:draftSchema}}})});
+ const [meterSchema]=await sql`SELECT to_regclass('public.waitly_ai_attempts') IS NOT NULL AS ready`;if(!meterSchema?.ready)return reply({error:'Model accounting is unavailable. Use the text organizer.'},503);
+ const authHeaders={Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN};
+ const request={model:draftModel,messages:[{role:'system',content:instructions},{role:'user',content:JSON.stringify({instruction:b.prompt,previousDraft:previous})}],max_tokens:draftOutputLimit,stream:false,response_format:{type:'json_schema',json_schema:{name:'waitly_draft',schema:draftSchema}}};
+ const {response,result,costStatus}=await meteredDraft({store:assistantSpendStore(sql,uid),request,send:body=>fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(16000),body}),lookup:async id=>{const r=await fetch('https://ai-gateway.vercel.sh/v1/generation?id='+encodeURIComponent(id),{headers:authHeaders,cache:'no-store',signal:AbortSignal.timeout(3500)});return r.ok?await r.json():null}});
  if(!response.ok)return reply({error:response.status===402?'AI credit or budget limit reached. Use the text organizer.':response.status===403?'AI account verification or access is required. Use the text organizer.':response.status===429?'AI is temporarily rate limited. Use the text organizer.':'AI model unavailable. Use the text organizer.'},response.status===429?429:503);
- const result=await response.json(),choice=result.choices?.[0];if(choice?.finish_reason!=='stop'||typeof choice?.message?.content!=='string')return reply({error:'The model did not finish the draft. Try a shorter instruction.'},502);
+ const choice=result?.choices?.[0];if(choice?.finish_reason!=='stop'||typeof choice?.message?.content!=='string')return reply({error:'The model did not finish the draft. Try a shorter instruction.'},502);
  let draft;try{draft=checkedDraft(JSON.parse(choice.message.content))}catch{return reply({error:'The generated draft did not meet Waitly’s constraints. Try a shorter instruction or use manual creation.'},502)}
- return reply({draft,source:'ai'});
- }catch(e){if([400,401,403,429,503].includes(e?.status))return reply({error:e.message},e.status,e.status===429?{'Retry-After':String(e.retryAfter||60)}:{});return reply({error:'Could not prepare a draft. Try again or use the manual templates.'},503)}}
+ return reply({draft,source:'ai',costStatus:costStatus==='settled'||costStatus==='already_settled'?'settled':costStatus==='overrun'?'review_required':'pending'});
+ }catch(e){if([400,401,403,409,429,503].includes(e?.status))return reply({error:e.message},e.status,e.status===429?{'Retry-After':String(e.retryAfter||60)}:{});return reply({error:'Could not prepare a draft. Try again or use the manual templates.'},503)}}
