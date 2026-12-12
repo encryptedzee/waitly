@@ -93,3 +93,7 @@ Verify closed gates, strict store host, callback HMAC/browser state/current veri
 
 ## Native Analytics acceptance
 Verify OAuth state and PKCE, verified-session property binding, exact scope, fixed provider endpoints, grant encryption and lease/revocation, timezone boundaries, missing rows, sampling/thresholding/truncation and no automatic snapshots. Real Google consent, app verification, property permissions, refresh recovery, rate budgets and instrumentation coverage remain required. Cross-provider ID mapping and continuous monitoring are separate acceptance tasks.
+
+
+## Native intelligence acceptance
+Verify active current catalog, explicit mapping, exact item IDs, duplicate prevention, authorization epoch invalidation, owner isolation, shared Analytics rate bounds, removal during a report, downgrade, quality/missing-row handling and absence of monitoring snapshots. Live authorization, mapping accuracy, instrumentation evidence, scheduling and automated notifications remain required before native monitoring activation.

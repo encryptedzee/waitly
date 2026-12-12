@@ -122,3 +122,7 @@ Migration 023 and Operations / Connect add a closed, read-only standalone Shopif
 
 ## Native Google Analytics reports
 Migration 024 introduces a closed owner-bound GA4 authorization and manual item reporting path. Real reports use property-local dates and item quantities; missing values are unavailable, not zero. Catalog and GA item IDs are not assumed equivalent. No report becomes a complete monitoring snapshot. See docs/ga-connector.md for activation requirements.
+
+
+## Unified native product reporting
+Migration 025 adds owner-confirmed Shopify-to-GA4 item associations and private on-demand quantity-based insights. Connection epochs, recent catalog, exact item IDs and report leases prevent stale or cross-owner data from being joined. No native observations are promoted to complete monitoring snapshots. See docs/native-intelligence.md.
