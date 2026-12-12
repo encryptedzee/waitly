@@ -101,3 +101,7 @@ Verify active current catalog, explicit mapping, exact item IDs, duplicate preve
 
 ## Native Autopilot acceptance
 Verify gated daily claim, mapping/owner isolation, one attempt per day, caps, pause/cancel and resume fencing, cooldown, private history, missing-data semantics, no fabricated snapshots. Test concurrency, crash expiry, actual provider refresh, shared rate limits, scheduled cadence, catalog renewal, billing projection rollover, data retention, and live browser/worker acceptance before activation. No schedule is registered by this package.
+
+
+## Business scheduler acceptance
+Verify closed code/SQL gates, explicit catalog approval, no work for paused/revoked/stale epoch assignments, daily attempt and shared provider caps, lease fencing, cache preservation, due verified billing rollover without minting a budget, tick time budget, stage isolation and unchanged follow-ups. Verify production cron registration and logs, approve commercially adequate cadence/hosting costs, live provider grant and refresh behavior and independent retention before enabling.
