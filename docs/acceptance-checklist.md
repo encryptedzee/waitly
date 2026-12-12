@@ -105,3 +105,7 @@ Verify gated daily claim, mapping/owner isolation, one attempt per day, caps, pa
 
 ## Business scheduler acceptance
 Verify closed code/SQL gates, explicit catalog approval, no work for paused/revoked/stale epoch assignments, daily attempt and shared provider caps, lease fencing, cache preservation, due verified billing rollover without minting a budget, tick time budget, stage isolation and unchanged follow-ups. Verify production cron registration and logs, approve commercially adequate cadence/hosting costs, live provider grant and refresh behavior and independent retention before enabling.
+
+
+## Assistant release acceptance
+Verify migration 028 closed default, cross-account global reservations, old unresolved holds, settlement after disabling, overrun stop, usage isolation, explicit aggregate review consent, fixed evidence and allowed steps, provider response bounds and no inference from reconciliation. Actual Gateway budget, credit/auth, provider response and cost, concurrent admission, administrator reconciliation, and signed-in browser tests remain required before activation. See docs/assistant-release.md.

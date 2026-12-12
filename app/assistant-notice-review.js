@@ -1,0 +1,10 @@
+'use client';
+import {useState,useRef,useEffect} from 'react';
+export default function AssistantNoticeReview({notice,available}){
+ const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);const lock=useRef(false),alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
+ async function review(){if(lock.current||!consent||!available)return;lock.current=true;setBusy(true);setError('');setResult(null);setConsent(false);
+ try{const r=await fetch('/api/assistant',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'review',id:notice.monitor_id,runDate:notice.run_date.slice(0,10),consent:true})});const x=await r.json();if(!r.ok)throw Error(x.error||'Assistant review unavailable');if(alive.current)setResult(x)}catch(e){if(alive.current)setError(e.message)}finally{lock.current=false;if(alive.current)setBusy(false)}}
+ if(!available)return null;
+ return <div className="ops-report"><details><summary>Ask Assistant for review priorities</summary><p className="fine">Only aggregate quantities and finding categories are sent to the AI provider. No names, account or product identifiers, raw answers or credentials. This uses your AI allowance and makes no external changes.</p><label className="ops-check"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> Allow AI processing for this review.</label><button type="button" className="button small" disabled={busy||!consent} onClick={review}>{busy?'Preparing review…':'Prepare review plan'}</button>{error&&<p role="alert" className="error">{error}</p>}{result&&<><h4>Suggested review priorities</h4><ol>{result.steps.map(s=><li key={s.id}><strong>{s.title}</strong><p className="fine">{s.detail}</p></li>)}</ol><p className="fine">Coverage unverified. Cost status: {result.costStatus}. Review all suggestions yourself; no action was executed.</p></>}</details></div>
+}

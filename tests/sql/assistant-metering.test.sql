@@ -2,6 +2,7 @@
 CREATE FUNCTION pg_temp.ai_assert(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'Assistant meter assertion failed: %',msg; END IF; END $$;
 BEGIN;
+UPDATE waitly_ai_release_settings SET enabled=true,daily_cap_micros=1000000;
 DO $$
 DECLARE u text:='neon:ai-meter-test'; op uuid:=gen_random_uuid(); next_op uuid:=gen_random_uuid(); last_op uuid:=gen_random_uuid(); gen text:='gen_01ABCDEFGHIJKLMNOPQRSTUVWX'; second_gen text:='gen_02ABCDEFGHIJKLMNOPQRSTUVWX';
 BEGIN
