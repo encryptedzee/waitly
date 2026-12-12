@@ -109,3 +109,7 @@ Verify closed code/SQL gates, explicit catalog approval, no work for paused/revo
 
 ## Assistant release acceptance
 Verify migration 028 closed default, cross-account global reservations, old unresolved holds, settlement after disabling, overrun stop, usage isolation, explicit aggregate review consent, fixed evidence and allowed steps, provider response bounds and no inference from reconciliation. Actual Gateway budget, credit/auth, provider response and cost, concurrent admission, administrator reconciliation, and signed-in browser tests remain required before activation. See docs/assistant-release.md.
+
+
+## Payment sandbox acceptance
+Verify isolated test records, server prices, owner and transaction binding, no automatic retry after uncertain create, completed status and amount checks, signed exact-byte notification and duplicate protection, and zero live receipts/subscriptions/spend budgets. Actual sandbox setup, protected webhook ingress, end-to-end checkout/renewal/refund verification, merchant approval, live net-settlement reconciliation and activation remain outstanding.
