@@ -113,3 +113,7 @@ Verify migration 028 closed default, cross-account global reservations, old unre
 
 ## Payment sandbox acceptance
 Verify isolated test records, server prices, owner and transaction binding, no automatic retry after uncertain create, completed status and amount checks, signed exact-byte notification and duplicate protection, and zero live receipts/subscriptions/spend budgets. Actual sandbox setup, protected webhook ingress, end-to-end checkout/renewal/refund verification, merchant approval, live net-settlement reconciliation and activation remain outstanding.
+
+
+## Paddle live reconciliation acceptance
+Verify owner binding, sandbox exclusion, monthly period and amount checks, separate net settlement evidence, idempotent payment/renewal import, pre-import reversal tombstone, cancellation retaining paid period, reversal after receipt lock, no provider writes, and no public reconciliation endpoint. Actual provider setup, live checkout/binding provisioning, settlement evidence audit, restricted operator role, automated reconciliation and partial/disputed event handling remain required.
