@@ -4,7 +4,7 @@ Run on the main production URL while deployment protection is enabled. Use only 
 
 | Journey | Pass criterion |
 | --- | --- |
-| Login and recovery | Invited verified accounts sign in, reset passwords and sign out; unauthorized account cannot enter. |
+| Login and recovery | Any valid email can register; verified accounts sign in, reset passwords and sign out; unverified or unauthenticated accounts cannot use creator APIs. |
 | Owner isolation | Account B cannot open, modify, download or list account A's activities or notices by guessing identifiers. |
 | Simple request | Create, copy link, receive, update status, complete; creator inbox reflects changes. |
 | Saved recipient workspace | Save explicitly, sign in on another device, reopen; remove saved reference without deleting request. |
@@ -76,7 +76,7 @@ Check actual Core counts and operations records, account switching, zero vs unav
 
 
 ## Authentication incident diagnostics
-Private-preview exact email invitations and exact same-origin checks remain in force. Local auth rejection bodies contain a fixed top-level code, safe message and random reference. Runtime failure records use only the fixed operation, status, stage, category and reference; never log submitted email/password/OTP, request data, cookies, secrets or upstream error messages. Provider responses retain their cookies. Health exposes a boolean comparing the configured origin with the requested URL. Verify real invited sign-in, sign-up, OTP verification, reset and session reads on the production alias using a controlled account. Noninvited addresses must remain rejected; do not change email verification or allowlist automatically. Unit tests verify diagnostic categories but do not authenticate a real account.
+Email invitation requirement removed from application authentication. Exact same-origin checks and verified sessions remain mandatory. Local auth rejection bodies contain a fixed top-level code, safe message and random reference. Runtime failure records use only the fixed operation, status, stage, category and reference; never log submitted email/password/OTP, request data, cookies, secrets or upstream error messages. Provider responses retain their cookies. Health exposes a boolean comparing the configured origin with the requested URL. Verify real sign-in, sign-up with a previously unlisted address, OTP verification, reset and session reads on the production alias using a controlled account. Unverified addresses must not gain creator access. Preserve hosting protection, owner isolation and commercial gates. Unit tests verify diagnostic categories but do not authenticate a real account.
 
 
 ## Team workspace QA
@@ -121,3 +121,7 @@ Verify owner binding, sandbox exclusion, monthly period and amount checks, separ
 
 ## Live checkout pilot acceptance
 Migration 031: test closed release, owner binding, provider email proof, exact transaction, hosted portal identity, lease fences, discovery pagination review, fresh approved settlement evidence, no unverified access, and refund after checkout/import lock. Actual merchant, sandbox, settlement, operator authorization, cancellation/partial adjustment, throughput, live provider and browser acceptance remain mandatory. See docs/live-commercial-pilot.md.
+
+
+## Open account registration
+Account invitations are no longer required for sign-up, sign-in, email OTP, password reset or authenticated creator API access. Verify a newly registered email completes OTP and can create a private outcome, original account retains its data, unrelated users cannot see each other's outcomes, rate limits and origin checks remain enforced. Vercel deployment protection stays unchanged; opening public hosting access is a separate release decision. No paid entitlement or external integration activation.

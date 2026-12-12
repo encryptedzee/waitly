@@ -2,8 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {getAuth} from '../../../../lib/neon-auth-server.mjs';
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor} from '../../../../lib/rate-limits.mjs';
-import {requireSameOrigin} from '../../../../lib/auth-policy.mjs';
-import {allowedPreviewEmail} from '../../../../lib/share-vault.mjs';
+import {requireSameOrigin,normalizeAuthEmail} from '../../../../lib/auth-policy.mjs';
 import {authErrorBody,authFailureCategory} from '../../../../lib/auth-feedback.mjs';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -33,9 +32,9 @@ async function handle(req,ctx){
     stage='rate_limit';const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'auth');
     stage='request';if(!req.headers.get('content-type')?.includes('application/json'))return fail('WAITLY_INVALID_REQUEST',400);
     let data;try{const raw=await req.clone().text();if(raw.length>8192)return fail('WAITLY_REQUEST_TOO_LARGE',413);data=JSON.parse(raw)}catch{return fail('WAITLY_INVALID_REQUEST',400)}
-    stage='invitation';
-    if(!allowedPreviewEmail(data?.email,process.env.WAITLY_PREVIEW_EMAILS))return fail('WAITLY_INVITE_REQUIRED',403);
-    stage='rate_limit';await limitActor(sql,'auth_email',data.email.trim().toLowerCase());
+    const email=normalizeAuthEmail(data?.email);
+    if(!email)return fail('INVALID_EMAIL',400);
+    stage='rate_limit';await limitActor(sql,'auth_email',email);
    }
   }
   stage='provider';

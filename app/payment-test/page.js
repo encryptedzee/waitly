@@ -5,7 +5,7 @@ import {paddleTestConfig} from '../../lib/paddle-test-server.mjs';
 import SandboxCheckout from './sandbox-checkout.js';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 export const metadata={title:'Waitly — Sandbox checkout',robots:{index:false,follow:false}};
-function Unavailable(){return <main className="workspace"><section className="panel ops-panel"><h1>Sandbox checkout unavailable</h1><p>Sign in with the invited account and open a pending test attempt from Plans. No real payments are enabled.</p><a href="/#plans" className="button secondary">Return to Waitly</a></section></main>}
+function Unavailable(){return <main className="workspace"><section className="panel ops-panel"><h1>Sandbox checkout unavailable</h1><p>Sign in with your verified account and open a pending test attempt from Plans. No real payments are enabled.</p><a href="/#plans" className="button secondary">Return to Waitly</a></section></main>}
 export default async function PaymentTestPage({searchParams}){
  const cfg=paddleTestConfig();if(!paymentTestReleased||!cfg)return <Unavailable/>;
  try{
