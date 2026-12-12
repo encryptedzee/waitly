@@ -85,3 +85,7 @@ Verify migration 020 in disposable PostgreSQL, invitation email binding, single-
 
 ## Billing lifecycle acceptance
 Exercise closed gates, exact USD price/period, receipt identity and owner binding, duplicate retry without budget reset, overlapping upgrade rejection, queued renewal, expiry, legacy isolation, customer history and reversal with cost settlement in disposable DB. Provider-specific checkout, signed notifications, independent receipt verification, least-privilege importer, payment/event reconciliation and concurrency, cancellation and refunds, rollover across workers, and real cost measurements must be verified before live billing. No live charge, provider secret, entitlement or schedule activation in this package.
+
+
+## Shopify native catalog acceptance
+Verify closed gates, strict store host, callback HMAC/browser state/current verified owner, one-time exchange, exact read_products scope, expiring offline credentials, encrypted token rotation, concurrent lease, revocation/downgrade and bounded catalog reads. Real Shopify app registration, security/IP allowlist, callback acceptance, install/uninstall/compliance events, refresh/recovery and authenticated browser tests remain required. No product analytics or scheduler activation from catalog access.
