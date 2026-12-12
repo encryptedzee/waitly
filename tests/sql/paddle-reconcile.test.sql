@@ -1,0 +1,40 @@
+\set ON_ERROR_STOP on
+CREATE FUNCTION pg_temp.reconcile_assert(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'Reconciliation assertion: %',msg; END IF; END $$;
+BEGIN;
+UPDATE waitly_paddle_reconcile_settings SET enabled=false;
+UPDATE waitly_billing_settings SET receipt_import_enabled=false;
+UPDATE waitly_commercial_settings SET paid_entitlements_enabled=false,paid_spend_enabled=false;
+DO $$
+DECLARE u text:='neon:paddle-reconcile-owner'; x text:='neon:paddle-reconcile-other'; s text:='sub_'||repeat('a',26); c text:='ctm_'||repeat('b',26); t text:='txn_'||repeat('c',26); p text:='pri_'||repeat('d',26); t2 text:='txn_'||repeat('e',26); t3 text:='txn_'||repeat('f',26); a text:='adj_'||repeat('g',26); a2 text:='adj_'||repeat('h',26); h text:=repeat('1',64); h2 text:=repeat('2',64); h3 text:=repeat('3',64); h4 text:=repeat('4',64); h5 text:=repeat('5',64); h6 text:=repeat('6',64); start_at timestamptz:=now()-interval '1 day'; end_at timestamptz; end2 timestamptz;
+BEGIN
+ end_at:=((start_at AT TIME ZONE 'UTC')+interval '1 month') AT TIME ZONE 'UTC';
+ end2:=((end_at AT TIME ZONE 'UTC')+interval '1 month') AT TIME ZONE 'UTC';
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_bind(u,s,c,t,'pro',p,h)='disabled','closed binding');
+ UPDATE waitly_paddle_reconcile_settings SET enabled=true;
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_bind(u,s,c,t,'pro',p,h)='bound','trusted binding');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_bind(x,s,c,t,'pro',p,h)='conflict','owner isolation');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t,c,p,900,805,800,30,start_at,end_at,h2,h3)='disabled','billing gate independent');
+ UPDATE waitly_billing_settings SET receipt_import_enabled=true;
+ UPDATE waitly_commercial_settings SET paid_entitlements_enabled=true;
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t,c,p,900,805,806,30,start_at,end_at,h2,h3)='invalid','no unverified net');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t2,c,p,900,805,800,30,start_at,end_at,h2,h3)='initial_required','first payment required');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t,c,p,900,805,800,30,start_at,end_at,h2,h3)='activated','import verified current period');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t,c,p,900,805,800,30,start_at,end_at,h2,h3)='duplicate','idempotent');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t,c,p,900,805,799,30,start_at,end_at,h2,h3)='conflict','immutable settlement');
+ PERFORM pg_temp.reconcile_assert((SELECT cap_micros=1600000 FROM waitly_spend_budgets WHERE owner_uid=u),'net based budget');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t2,c,p,900,805,800,30,end_at,end2,h4,h5)='queued','verified renewal');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_stop(s,t,c)='renewal_stopped','cancel keeps paid access');
+ PERFORM pg_temp.reconcile_assert((SELECT status='active' FROM waitly_account_subscriptions WHERE owner_uid=u),'still paid');
+ UPDATE waitly_paddle_reconcile_settings SET enabled=false;
+ UPDATE waitly_billing_settings SET receipt_import_enabled=false;
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_reverse(s,t,c,a,'refund',h6)='reversed','reversal after import lock');
+ PERFORM pg_temp.reconcile_assert((SELECT status='revoked' FROM waitly_account_subscriptions WHERE owner_uid=u),'revoked period');
+ PERFORM pg_temp.reconcile_assert((SELECT status='paid' FROM waitly_billing_periods WHERE reference='paddle:'||t2),'unrelated renewal preserved');
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_reverse(s,t3,c,a2,'chargeback',h6)='blocked_before_import','negative event before import');
+ UPDATE waitly_paddle_reconcile_settings SET enabled=true;
+ UPDATE waitly_billing_settings SET receipt_import_enabled=true;
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_import(s,t3,c,p,900,805,800,30,start_at,end_at,h2,h3)='reversed','tombstone blocks credit');
+ INSERT INTO waitly_payment_test_attempts(id,owner_uid,plan,price_id,amount_minor,status,transaction_id,subscription_id,verified_at) VALUES(gen_random_uuid(),x,'pro','pri_'||repeat('z',26),900,'verified','txn_'||repeat('z',26),'sub_'||repeat('z',26),now());
+ PERFORM pg_temp.reconcile_assert(waitly_paddle_bind(x,'sub_'||repeat('z',26),'ctm_'||repeat('z',26),'txn_'||repeat('z',26),'pro','pri_'||repeat('z',26),repeat('9',64))='sandbox','sandbox not live');
+END $$;
+ROLLBACK;
