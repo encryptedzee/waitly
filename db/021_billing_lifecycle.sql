@@ -68,7 +68,7 @@ DECLARE p waitly_billing_periods%ROWTYPE; enabled_now boolean; budget bigint; in
 BEGIN
  IF p_uid IS NULL OR p_uid NOT LIKE 'neon:%' OR char_length(p_uid) NOT BETWEEN 6 AND 125
  OR p_reference IS NULL OR p_reference!~'^[A-Za-z0-9_.:-]{1,160}$' OR p_evidence IS NULL OR p_evidence!~'^[A-Za-z0-9_.:-]{1,160}$'
- OR p_plan IS NULL OR p_plan NOT IN ('pro','business') OR p_gross IS NULL OR p_gross<>CASE WHEN p_plan='pro' THEN 900 ELSE 2900 END
+ OR p_plan IS NULL OR p_plan NOT IN ('pro','business') OR p_gross IS NULL OR p_gross<>(CASE WHEN p_plan='pro' THEN 900 ELSE 2900 END)
  OR p_net IS NULL OR p_net NOT BETWEEN 0 AND p_gross OR p_other IS NULL OR p_other NOT BETWEEN 0 AND p_gross
  OR p_start IS NULL OR p_end IS NULL OR NOT isfinite(p_start) OR NOT isfinite(p_end)
  OR p_end IS DISTINCT FROM (((p_start AT TIME ZONE 'UTC')+interval '1 month') AT TIME ZONE 'UTC') THEN RETURN 'invalid'; END IF;
