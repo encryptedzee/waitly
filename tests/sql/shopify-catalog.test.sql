@@ -3,7 +3,7 @@ CREATE FUNCTION pg_temp.shop_assert(ok boolean,msg text) RETURNS void LANGUAGE p
 BEGIN;
 UPDATE waitly_shopify_settings SET enabled=false;
 UPDATE waitly_connect_settings SET enabled=false;
-UPDATE waitly_commercial_settings SET paid_entitlements_enabled=false;
+UPDATE waitly_commercial_settings SET paid_entitlements_enabled=false,paid_spend_enabled=false;
 DO $$
 DECLARE u text:='neon:shopify-owner'; x text:='neon:shopify-other'; shop text:='pilot.myshopify.com'; h text:=repeat('a',64); h2 text:=repeat('b',64); l uuid:=gen_random_uuid(); m uuid:=gen_random_uuid();
 BEGIN
