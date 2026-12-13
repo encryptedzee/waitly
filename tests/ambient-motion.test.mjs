@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {normalizeAmbientMotion,ambientMotionEnabled,ambientMotionBootstrap,AMBIENT_MOTION_KEY} from '../lib/ambient-motion.mjs';
+import {runInNewContext} from 'node:vm';
+test('ambient motion respects explicit local pause and OS reduced motion',()=>{assert.equal(normalizeAmbientMotion('paused'),'paused');assert.equal(normalizeAmbientMotion('invalid'),'animated');assert.equal(ambientMotionEnabled('animated'),true);assert.equal(ambientMotionEnabled('paused'),false);assert.equal(ambientMotionEnabled('animated',true),false)});
+test('ambient bootstrap restores pause without requiring app hydration or storage access',()=>{const document={documentElement:{dataset:{}}};runInNewContext(ambientMotionBootstrap,{document,localStorage:{getItem:key=>key===AMBIENT_MOTION_KEY?'paused':null}});assert.equal(document.documentElement.dataset.ambientMotion,'paused');assert.doesNotThrow(()=>runInNewContext(ambientMotionBootstrap,{document,localStorage:{getItem(){throw Error('blocked')}}}))});
