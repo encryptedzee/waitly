@@ -1,20 +1,17 @@
-/* Waitly Liquid Flow. Decorative layer behind every workspace, never above controls.
-   Muted, translucent contours preserve the existing foreground contrast and glass cards. */
-:root{--wl-flow-violet:#b996ef;--wl-flow-lilac:#e5d1ff;--wl-flow-blue:#b1c6fa;--wl-flow-aqua:#bce8e2;--wl-flow-rose:#f7d4eb;--wl-flow-strength:.68}
-:root[data-theme="dark"]{--wl-flow-violet:#56348a;--wl-flow-lilac:#37244f;--wl-flow-blue:#334a83;--wl-flow-aqua:#23545d;--wl-flow-rose:#65345f;--wl-flow-strength:.64}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--wl-flow-violet:#56348a;--wl-flow-lilac:#37244f;--wl-flow-blue:#334a83;--wl-flow-aqua:#23545d;--wl-flow-rose:#65345f;--wl-flow-strength:.64}}
-body{isolation:isolate}
-.wl-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;opacity:var(--wl-flow-strength);contain:strict}
-.wl-ambient-liquid{position:absolute;pointer-events:none;transform-origin:center;will-change:transform;background-repeat:no-repeat}
-.wl-ambient-one{width:min(75vw,980px);height:min(64vh,760px);top:-24%;right:-14%;border-radius:42% 58% 64% 36% / 51% 38% 62% 49%;background:radial-gradient(ellipse at 28% 24%,var(--wl-flow-lilac) 0%,transparent 60%),linear-gradient(132deg,var(--wl-flow-violet),var(--wl-flow-blue) 78%,var(--wl-flow-lilac));animation:wl-flow-one 26s ease-in-out infinite alternate;box-shadow:inset 0 0 75px color-mix(in srgb,var(--wl-flow-lilac) 58%,transparent)}
-.wl-ambient-two{width:min(70vw,880px);height:min(66vh,740px);left:-23%;bottom:-24%;border-radius:62% 38% 46% 54% / 38% 57% 43% 62%;background:radial-gradient(ellipse at 70% 35%,var(--wl-flow-aqua),transparent 68%),linear-gradient(145deg,var(--wl-flow-blue),var(--wl-flow-lilac) 60%,var(--wl-flow-violet));animation:wl-flow-two 31s ease-in-out infinite alternate}
-.wl-ambient-three{width:min(45vw,600px);height:min(40vh,460px);right:-13%;bottom:-9%;border-radius:54% 46% 35% 65% / 61% 47% 53% 39%;background:linear-gradient(145deg,var(--wl-flow-rose),var(--wl-flow-lilac) 55%,var(--wl-flow-aqua));opacity:.62;animation:wl-flow-three 23s ease-in-out infinite alternate}
-@keyframes wl-flow-one{0%{transform:translate3d(0,0,0) rotate(-17deg) scale(1)}50%{transform:translate3d(-9%,12%,0) rotate(11deg) scale(1.06,.92)}100%{transform:translate3d(-17%,5%,0) rotate(28deg) scale(.95,1.12)}}
-@keyframes wl-flow-two{0%{transform:translate3d(0,0,0) rotate(12deg) scale(1)}50%{transform:translate3d(10%,-13%,0) rotate(-18deg) scale(.96,1.08)}100%{transform:translate3d(19%,-7%,0) rotate(-30deg) scale(1.12,.94)}}
-@keyframes wl-flow-three{0%{transform:translate3d(0,0,0) rotate(-15deg) scale(1)}100%{transform:translate3d(-16%,-16%,0) rotate(24deg) scale(1.15,.94)}}
-:root[data-ambient-motion="paused"] .wl-ambient-liquid{animation-play-state:paused;will-change:auto}
-@media(prefers-reduced-motion:reduce){.wl-ambient-liquid{animation:none!important;will-change:auto}}
-@media(max-width:650px){.wl-ambient-one{width:104vw;height:48vh;right:-36%;top:-12%}.wl-ambient-two{width:108vw;height:42vh;left:-48%;bottom:-16%}.wl-ambient-three{display:none}.wl-ambient{opacity:calc(var(--wl-flow-strength)*.76)}}
+/* Waitly ambient gradient: continuous color across the viewport, no visible
+   shapes, contours, shadows or rotating objects. Only a tiny, slow color drift. */
+:root{--wl-gradient-a:#f8f6fc;--wl-gradient-b:#eee9fa;--wl-gradient-c:#edf0fb;--wl-gradient-d:#eef6f5;--wl-gradient-e:#f5eff9}
+:root[data-theme="dark"]{--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}}
+body{isolation:isolate;background:var(--canvas)}
+.wl-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:strict;background:linear-gradient(122deg,var(--wl-gradient-a) 0%,var(--wl-gradient-b) 28%,var(--wl-gradient-c) 56%,var(--wl-gradient-d) 82%,var(--wl-gradient-a) 100%)}
+/* Full-bleed secondary gradient, never a colored shape. The oversized layer
+   prevents exposed edges at either end of the very small translation. */
+.wl-ambient-gradient{position:absolute;inset:-12%;background:linear-gradient(138deg,var(--wl-gradient-e) 0%,var(--wl-gradient-b) 32%,var(--wl-gradient-a) 55%,var(--wl-gradient-d) 78%,var(--wl-gradient-c) 100%);opacity:.34;transform:translate3d(-2%,-1%,0);animation:wl-gradient-drift 72s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes wl-gradient-drift{from{transform:translate3d(-2%,-1%,0);opacity:.28}to{transform:translate3d(2%,1%,0);opacity:.46}}
+:root[data-ambient-motion="paused"] .wl-ambient-gradient{animation-play-state:paused;will-change:auto}
+@media(prefers-reduced-motion:reduce){.wl-ambient-gradient{animation:none!important;will-change:auto}}
+@media(max-width:650px){.wl-ambient-gradient{animation-duration:90s}}
 .wl-motion-toggle{width:36px;min-width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--secondary);cursor:pointer;flex:none}
 .wl-motion-toggle:hover:not(:disabled){background:var(--hover);color:var(--text)}
 .wl-motion-toggle:disabled{opacity:.65;cursor:default}
