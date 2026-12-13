@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {actionLabel,validateVisualOptions,visualShareUrl,previewDescription,resolveVisualOrigin} from '../lib/visual-links.mjs';
+import {actionLabel,validateVisualOptions,visualShareUrl,previewDescription,resolveVisualOrigin,isExplicitPublicVisual} from '../lib/visual-links.mjs';
 import {makeStudioDraft,studioPayload} from '../lib/studio.mjs';
 const id='a1111111-b222-4333-8444-c55555555555',origin='https://waitly.example';
 test('public previews are explicit, and private links remain unchanged',()=>{assert.deepEqual(validateVisualOptions({}),{});assert.equal(visualShareUrl(origin,{id,guest:'private',reusable:true}),origin+'/#o=private');assert.equal(visualShareUrl(origin,{id,guest:'private',publicPreview:true,reusable:true}),origin+'/v/'+id)});
@@ -12,4 +12,12 @@ test('social metadata resolves to the correct configured environment',()=>{
  assert.equal(resolveVisualOrigin({VERCEL_ENV:'production',WAITLY_PREVIEW_ORIGIN:'https://waitly-busy15.vercel.app'}),'https://waitly-busy15.vercel.app');
  assert.equal(resolveVisualOrigin({VERCEL_ENV:'production',WAITLY_PUBLIC_ORIGIN:'https://www.example.com/'}),'https://www.example.com');
  assert.equal(resolveVisualOrigin({WAITLY_PUBLIC_ORIGIN:'https://u:p@example.com'}),'https://waitly-busy15.vercel.app');
+});
+
+test('public metadata requires opt-in in both presentation and authenticated share vault',()=>{
+ const presentation={publicPreview:true},share={id,publicPreview:true,reusable:true};
+ assert.equal(isExplicitPublicVisual(id,presentation,share),true);
+ for(const x of [null,{}, {...share,publicPreview:false},{...share,reusable:false},{...share,id:'different'}])assert.equal(isExplicitPublicVisual(id,presentation,x),false);
+ assert.equal(isExplicitPublicVisual(id,{},share),false);
+ assert.equal(isExplicitPublicVisual('invalid',presentation,{...share,id:'invalid'}),false);
 });

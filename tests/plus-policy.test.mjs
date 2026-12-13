@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {plusPricing,requiresPlusForPublication,mayPublishResearch} from '../lib/plus-policy.mjs';
+import {resolveAccountAccess,freeAccess,releaseGates,mayUseAssistant} from '../lib/access-policy.mjs';
+const now=Date.parse('2026-12-13T12:00:00Z'),record={plan:'plus',status:'active',valid_from:'2026-12-01T00:00:00Z',expires_at:'2027-01-01T00:00:00Z',verified_at:'2026-12-01T00:00:00Z',billing_reference:'synthetic-test-only'};
+test('Plus prices use exact USD minor units',()=>assert.deepEqual(plusPricing,{currency:'USD',monthlyMinor:500,firstMonthMinor:298}));
+test('Free outreach and paid research stay distinct',()=>{assert.equal(requiresPlusForPublication(null,null),false);for(const kind of ['event','offer','service','job','find_work','community'])assert.equal(requiresPlusForPublication({}, {kind}),false);for(const kind of ['survey','feedback','poll'])assert.equal(requiresPlusForPublication({}, {kind}),true);assert.equal(requiresPlusForPublication({},null),true)});
+test('release gates keep live paid access disabled',()=>{assert.deepEqual(resolveAccountAccess(record,releaseGates,now),freeAccess());assert.equal(mayPublishResearch(freeAccess(),now),false)});
+test('future Plus access requires verified, active, unexpired subscription',()=>{const gates={billing:true};const access=resolveAccountAccess(record,gates,now);assert.equal(mayPublishResearch(access,now),true);assert.equal(access.workspace,'free');assert.equal(mayUseAssistant(access,gates),false);for(const change of [{status:'past_due'},{status:'revoked'},{status:'canceled'},{expires_at:'2026-12-13T12:00:00Z'},{verified_at:'2026-12-14T00:00:00Z'},{billing_reference:''},{plan:'pro'}])assert.equal(mayPublishResearch(resolveAccountAccess({...record,...change},gates,now),now),false);assert.equal(mayPublishResearch(access,Date.parse(record.expires_at)),false)});
