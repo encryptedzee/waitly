@@ -9,6 +9,7 @@ import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
 import {validateCover} from '../../../lib/cover-policy.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
+import {requiresPlusForPublication,mayPublishResearch} from '../../../lib/plus-policy.mjs';
 import {mayUseAssistant} from '../../../lib/access-policy.mjs';
 import {publicationRequest,publicationReceipt,publicShares,matchesPublication} from '../../../lib/assistant-publication.mjs';
 import {sealShares,openShares,isOutcomeId} from '../../../lib/share-vault.mjs';
@@ -44,6 +45,7 @@ export async function POST(req){
    let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validateCover(presentation.cover);for(const item of presentation.items)validateCover(item.photo);if(presentation.kind==='offer')survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions)},names)}}catch(e){return reply({error:e.message},400)}
    if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    if(survey&&(fileRequest||milestones.length))return reply({error:'Choose one collection workflow.'},400);
+   if(requiresPlusForPublication(survey,presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'Waitly Plus is required to publish surveys, feedback and polls. You can still design and preview your collection.'},403);
    const id=publication?.id||randomUUID(),owner=token(),guest=token(),members=names.map(name=>({name,token:token()})),rule=members.length?'all':'single';
    const shares=members.length?{participants:members}:{guest,...(survey?{reusable:true}:{})};
    const encrypted=sealShares(publicationReceipt(shares,publication),process.env.WAITLY_LINK_KEY,creator.uid,id);
