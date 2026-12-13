@@ -1,0 +1,4 @@
+'use client';
+export default function ShareModePicker({enabled,onChange,disabled=false}){
+ return <div className="wl-share-mode"><strong>Link visibility & preview</strong><div className="wl-share-mode-options" role="group" aria-label="Link visibility"><button type="button" disabled={disabled} className={!enabled?'chosen':''} aria-pressed={!enabled} onClick={()=>onChange(false)}><strong>Private link</strong><small>Generic Waitly card</small></button><button type="button" disabled={disabled} className={enabled?'chosen':''} aria-pressed={enabled} onClick={()=>onChange(true)}><strong>Public preview link</strong><small>Title, description & image</small></button></div><p className="fine">{enabled?'Anyone with the public link can view the page and its promotional details.':'Share with intended recipients. Messaging apps see only a generic Waitly card. Anyone holding a private link can still open it.'}</p></div>
+}

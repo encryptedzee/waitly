@@ -1,0 +1,20 @@
+/* Waitly ambient gradient: continuous color across the viewport, no visible
+   shapes, contours, shadows or rotating objects. Only a tiny, slow color drift. */
+:root{--wl-gradient-a:#f8f6fc;--wl-gradient-b:#eee9fa;--wl-gradient-c:#edf0fb;--wl-gradient-d:#eef6f5;--wl-gradient-e:#f5eff9}
+:root[data-theme="dark"]{--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}}
+body{isolation:isolate;background:var(--canvas)}
+.wl-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:strict;background:linear-gradient(122deg,var(--wl-gradient-a) 0%,var(--wl-gradient-b) 28%,var(--wl-gradient-c) 56%,var(--wl-gradient-d) 82%,var(--wl-gradient-a) 100%)}
+/* Full-bleed secondary gradient, never a colored shape. The oversized layer
+   prevents exposed edges at either end of the very small translation. */
+.wl-ambient-gradient{position:absolute;inset:-12%;background:linear-gradient(138deg,var(--wl-gradient-e) 0%,var(--wl-gradient-b) 32%,var(--wl-gradient-a) 55%,var(--wl-gradient-d) 78%,var(--wl-gradient-c) 100%);opacity:.34;transform:translate3d(-2%,-1%,0);animation:wl-gradient-drift 72s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes wl-gradient-drift{from{transform:translate3d(-2%,-1%,0);opacity:.28}to{transform:translate3d(2%,1%,0);opacity:.46}}
+:root[data-ambient-motion="paused"] .wl-ambient-gradient{animation-play-state:paused;will-change:auto}
+@media(prefers-reduced-motion:reduce){.wl-ambient-gradient{animation:none!important;will-change:auto}}
+@media(max-width:650px){.wl-ambient-gradient{animation-duration:90s}}
+.wl-motion-toggle{width:36px;min-width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--secondary);cursor:pointer;flex:none}
+.wl-motion-toggle:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.wl-motion-toggle:disabled{opacity:.65;cursor:default}
+.wl-motion-toggle.wl-motion-text{width:auto;padding:5px 10px;font-size:11px;min-height:34px;height:auto}
+.wl-public-footer .wl-motion-toggle{margin:8px auto 0;display:flex}
+@media(max-width:650px){.wl-motion-toggle:not(.wl-motion-text){width:30px;min-width:30px;height:34px}}

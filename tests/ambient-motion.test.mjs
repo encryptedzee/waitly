@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {normalizeAmbientMotion,ambientMotionEnabled,ambientMotionBootstrap,AMBIENT_MOTION_KEY} from '../lib/ambient-motion.mjs';
+import {runInNewContext} from 'node:vm';
+test('ambient motion respects explicit local pause and OS reduced motion',()=>{assert.equal(normalizeAmbientMotion('paused'),'paused');assert.equal(normalizeAmbientMotion('invalid'),'animated');assert.equal(ambientMotionEnabled('animated'),true);assert.equal(ambientMotionEnabled('paused'),false);assert.equal(ambientMotionEnabled('animated',true),false)});
+test('ambient bootstrap restores pause without requiring app hydration or storage access',()=>{const document={documentElement:{dataset:{}}};runInNewContext(ambientMotionBootstrap,{document,localStorage:{getItem:key=>key===AMBIENT_MOTION_KEY?'paused':null}});assert.equal(document.documentElement.dataset.ambientMotion,'paused');assert.doesNotThrow(()=>runInNewContext(ambientMotionBootstrap,{document,localStorage:{getItem(){throw Error('blocked')}}}))});
+
+import {readFileSync} from 'node:fs';
+test('ambient visual is a continuous restrained gradient without moving shapes',()=>{const css=readFileSync(new URL('../app/ambient-motion.css',import.meta.url),'utf8'),markup=readFileSync(new URL('../app/ambient-background.js',import.meta.url),'utf8');assert.match(markup,/wl-ambient-gradient/);assert.doesNotMatch(markup,/wl-ambient-(one|two|three|liquid)/);assert.match(css,/wl-gradient-drift 72s/);assert.doesNotMatch(css,/rotate\(|wl-flow-one|wl-ambient-liquid/);assert.match(css,/animation-play-state:paused/);assert.match(css,/prefers-reduced-motion:reduce/)});

@@ -6,7 +6,8 @@ import {validateSurvey,validateAnswers,analyzeSurvey,validResponseKey,collection
 import {validateMilestones,trackingAction} from '../../../lib/milestones.mjs';
 import {validRelayCode} from '../../../lib/relay.mjs';
 import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
-import {validateCover} from '../../../lib/cover-policy.mjs';
+import {validatePresentationMedia} from '../../../lib/cover-policy.mjs';
+import {canManageVisualSharing,prepareVisualSharing} from '../../../lib/visual-sharing.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {surveyResponseCsv} from '../../../lib/survey-export.mjs';
@@ -26,7 +27,7 @@ export async function POST(req){
   if(!b||typeof b!=='object')return reply({error:'Invalid request'},400);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
-  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export'].includes(b.action);
+  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview'].includes(b.action);
   const creator=(managed||['create','assistant_publish','list'].includes(b.action))?await requireCreator(req):null;
   if(creator)await limitActor(sql,['create','assistant_publish'].includes(b.action)?'create':'manage',creator.uid);
   let publication=null;
@@ -43,7 +44,7 @@ export async function POST(req){
   }
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
-   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validateCover(presentation.cover);for(const item of presentation.items)validateCover(item.photo);if(presentation.kind==='offer')survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions)},names)}}catch(e){return reply({error:e.message},400)}
+   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(presentation.kind==='offer')survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions)},names)}}catch(e){return reply({error:e.message},400)}
    if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    if(survey&&(fileRequest||milestones.length))return reply({error:'Choose one collection workflow.'},400);
    if(requiresPlusForPublication(survey,presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'Waitly Plus is required to publish surveys, feedback and polls. You can still design and preview your collection.'},403);
@@ -59,7 +60,7 @@ export async function POST(req){
     if(!matchesPublication(receipt,publication))return reply({error:'This approval operation was already used for different content. Check My activities.'},409);
     return reply({id,...publicShares(receipt),replayed:true},200);
    }
-   return reply({id:rows[0].id,...shares},201);
+   return reply({id:rows[0].id,...shares,canManagePublicPreview:!!(survey&&presentation&&!members.length)},201);
   }
   if(!managed&&!['read','update','track','survey_submit','survey_status'].includes(b.action))return reply({error:'Unknown action'},400);
   if(managed&&!isOutcomeId(b.id))return reply({error:'Activity not found'},404);
@@ -70,6 +71,18 @@ export async function POST(req){
   if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
   const surveyRows=await sql`SELECT questions,target,relay,outreach_enabled,closed_at,close_reason FROM waitly_surveys WHERE outcome_id=${row.id}`;const surveyConfig=surveyRows[0]||null;
+  if(b.action==='manage_public_preview'){
+   if(typeof b.enabled!=='boolean'||b.enabled&&b.confirmed!==true)return reply({error:'Confirm the public sharing choice.'},400);
+   const [visual]=await sql`SELECT p.presentation,o.guest_hash FROM waitly_presentations p JOIN waitly_outcomes o ON o.id=p.outcome_id WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid}`;
+   if(!visual||!share_ciphertext)return reply({error:'Public previews require a reusable visual collection.'},409);
+   let next;try{const current=openShares(share_ciphertext,process.env.WAITLY_LINK_KEY,creator.uid,row.id);if(!validToken(current.guest)||digest(current.guest)!==visual.guest_hash)throw Error('Invalid share record.');next=prepareVisualSharing({row,presentation:visual.presentation,shares:current,survey:surveyConfig,enabled:b.enabled,confirmed:b.confirmed});validatePresentationMedia(next.presentation)}catch(e){return reply({error:e.message},409)}
+   if(b.enabled&&requiresPlusForPublication(surveyConfig,next.presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'An active Waitly Plus subscription is required to enable public research previews.'},403);
+   const sealed=sealShares(next.shares,process.env.WAITLY_LINK_KEY,creator.uid,row.id);
+   // Atomically update both opt-ins; compare previous encrypted shares and presentation.
+   const changed=await sql`WITH updated AS (UPDATE waitly_outcomes o SET share_ciphertext=${sealed},updated_at=now() FROM waitly_presentations p WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid} AND o.completion_rule='single' AND o.status<>'cancelled' AND o.share_ciphertext=${share_ciphertext} AND o.guest_hash=${visual.guest_hash} AND p.outcome_id=o.id AND p.presentation=${JSON.stringify(visual.presentation)}::jsonb RETURNING o.id,o.updated_at) UPDATE waitly_presentations p SET presentation=${JSON.stringify(next.presentation)}::jsonb FROM updated WHERE p.outcome_id=updated.id RETURNING p.outcome_id,updated.updated_at`;
+   if(!changed.length)return reply({error:'Sharing was changed elsewhere. Refresh the activity and try again.'},409);
+   return reply({id:row.id,...publicShares(next.shares),canManagePublicPreview:true,updatedAt:changed[0].updated_at});
+  }
   if(b.action==='manage_survey_export'){
    if(!surveyConfig)return reply({error:'Collection not found'},404);
    if(!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'An active verified Waitly Plus subscription is required to export responses.'},403);
@@ -137,6 +150,7 @@ export async function POST(req){
   let tracking=null;if(project){const items=await sql`SELECT position,title,state,note,updated_at FROM waitly_milestones WHERE outcome_id=${row.id} ORDER BY position`;const history=await sql`SELECT id,actor,kind,position,note,created_at FROM waitly_tracking_events WHERE outcome_id=${row.id} ORDER BY id DESC LIMIT 100`;tracking={project,items,events:history}}
   let survey=null;if(surveyConfig){const active=['pending','in_progress'].includes(row.status)&&!surveyConfig.closed_at,expired=Date.parse(row.deadline)<=Date.now(),open=collectionOpen(row.status,surveyConfig.closed_at,row.deadline),audience=row.completion_rule==='all'?'named':'open';survey={questions:surveyConfig.questions,target:surveyConfig.target,relay:audience==='open'&&surveyConfig.relay,outreach:audience==='open'&&surveyConfig.relay&&surveyConfig.outreach_enabled,open,audience,canClose:row.role==='owner'&&active,closeReason:surveyConfig.close_reason||(expired&&active?'expired':row.status==='cancelled'?'cancelled':null)};if(row.role==='owner'){const responses=await sql`SELECT r.answers,r.created_at,p.name AS member_name,(v.source_id IS NOT NULL) AS relayed FROM waitly_survey_responses r LEFT JOIN waitly_participants p ON p.id=r.member_id LEFT JOIN waitly_relay_visits v ON v.outcome_id=r.outcome_id AND v.browser_hash=r.response_hash AND r.member_id IS NULL WHERE r.outcome_id=${row.id} ORDER BY r.created_at,r.id`;const members=audience==='named'?await sql`SELECT p.id,p.name,EXISTS(SELECT 1 FROM waitly_survey_responses r WHERE r.outcome_id=p.outcome_id AND r.member_id=p.id) AS answered FROM waitly_participants p WHERE p.outcome_id=${row.id} ORDER BY p.name`:[];Object.assign(survey,{received:responses.length,analysis:analyzeSurvey(surveyConfig.questions,responses),members,responses,exportAvailable:false});if(managed){try{survey.exportAvailable=mayPublishResearch(await readAccountAccess(sql,creator.uid))}catch{survey.exportAvailable=false}}if(audience==='open'&&managed){const [stats]=await sql`SELECT count(*)::integer AS visits,count(*) FILTER(WHERE v.source_id IS NOT NULL)::integer AS relayed,count(*) FILTER(WHERE v.referral_id IS NOT NULL)::integer AS prepared,count(*) FILTER(WHERE v.passed)::integer AS passed,count(r.id)::integer AS responses,count(r.id) FILTER(WHERE v.source_id IS NOT NULL)::integer AS "relayedResponses" FROM waitly_relay_visits v LEFT JOIN waitly_survey_responses r ON r.outcome_id=v.outcome_id AND r.response_hash=v.browser_hash AND r.member_id IS NULL WHERE v.outcome_id=${row.id}`;survey.relayStats=stats}}else if(row.role==='participant'){survey.submitted=row.member_status==='completed'}}
   const [visual]=await sql`SELECT presentation FROM waitly_presentations WHERE outcome_id=${row.id}`;
+  if(shares){shares.canManagePublicPreview=canManageVisualSharing(row,visual?.presentation,shares,surveyConfig);if(shares.canManagePublicPreview)shares.id=row.id;}
   return reply({presentation:visual?.presentation||null,outcome:row,events:surveyConfig&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,enabled:filesEnabled(),files:fileRows}:null});
  }catch(e){if(e?.code==='WQ001')return reply({error:'Your monthly research creation allowance is reached. See Plans & pricing for usage and upgrade information.'},409);if(e?.code==='WQ002')return reply({error:'This collection cannot accept another response right now. Contact the organizer.'},409);if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }
