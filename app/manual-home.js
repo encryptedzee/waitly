@@ -8,7 +8,7 @@ const sectors=[
  ['HR departments','users','Employee feedback and onboarding','feedback'],
  ['Freelancers','deliver','Client approvals and deliverables','milestones'],
  ['NGOs','users','Community feedback and impact collection','community','community-help'],
- ['Event organizers','calendar','Registration and event feedback','feedback']
+ ['Event organizers','calendar','Registration and event feedback','event','innovation-workshop']
 ];
 export default function ManualHome({filesAvailable,onChoose,counts,activityLoading,activityError,history=[],access}){
  const number=k=>activityLoading||activityError||!counts?'—':Number.isFinite(Number(counts[k]))?Number(counts[k]).toLocaleString():'—';
