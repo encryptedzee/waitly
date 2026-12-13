@@ -96,7 +96,7 @@ export default function Home(){
  ['HR departments','users','Employee feedback, onboarding and approval requests.','Employee feedback · Onboarding checklist','services'],
  ['Freelancers','deliver','Client approvals, deliverables and project progress.','Client approval · Milestone tracking','services'],
  ['NGOs','users','Community feedback and field activity monitoring.','Community invitation · Field reports','studio/community/community-help'],
- ['Event organizers','check','Registration requests, attendance and event feedback.','Event feedback · Attendance requests','services'],
+ ['Event organizers','check','Registration requests, attendance and event feedback.','Event registration · Attendance requests','studio/event/innovation-workshop'],
  ['Agencies','activity','Client deliverables, campaign feedback and approvals.','Client reports · Project tracking','services'],
  ['Individuals','request','Everyday requests, reminders and personal activities.','Personal request · Deadline tracking','services']
  ].map(([name,icon,desc,examples,route])=><article key={name} className="capability-card"><span className="capability-icon"><Glyph name={icon}/></span><h3>{name}</h3><p>{desc}</p><small>{examples}</small><a className="button secondary small" href={'#'+route}>Explore {name.toLowerCase()} ↗</a></article>)}</div></section>
