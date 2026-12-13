@@ -53,3 +53,33 @@ body,.waitly-app,.app-main{background:radial-gradient(ellipse at 85% 0%,#ab7bf02
 .wl-banner{padding:22px;border-radius:20px;background:linear-gradient(110deg,var(--hub-hero-a),var(--hub-hero-b));border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
 @media(max-width:1050px){.wl-dashboard-grid{grid-template-columns:1fr}.waitly-app .capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.waitly-app .hero{grid-template-columns:1fr;padding:28px 18px;gap:22px}.waitly-app .feature-wrap{padding:20px 18px}.wl-dashboard{padding:20px 14px!important}.wl-dashboard .hub-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wl-dashboard .manual-grid{grid-template-columns:1fr}.wl-hero-preview{grid-template-columns:78px 1fr}.wl-preview-body{padding:12px}.wl-preview-nav{padding:10px 6px}.wl-banner{align-items:flex-start;flex-direction:column}}
+
+/* Survey studio and results: approved glass panels, functional controls. */
+.wl-accent{font-style:normal;color:var(--hub-accent-text)}
+.waitly-app .visual-studio{max-width:1440px;padding:28px}
+.wl-studio-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;background:var(--glass);border:1px solid var(--line);border-radius:16px;margin:16px 0;box-shadow:var(--shadow)}
+.wl-studio-steps button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;color:var(--text);padding:10px;border-radius:12px;font-weight:650}
+.wl-studio-steps b{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line-strong);flex:none}
+.wl-studio-steps button[aria-current=step]{background:var(--hub-soft);color:var(--hub-accent-text)}
+.wl-studio-steps button[aria-current=step] b{background:var(--hub-accent-text);color:white;border-color:transparent}
+.waitly-app .studio-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.waitly-app .studio-editor{margin:0;min-width:0}
+.waitly-app .studio-preview{align-self:start;min-width:0}
+.wl-device-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.wl-device-buttons button[aria-pressed=true]{background:var(--hub-soft);color:var(--hub-accent-text)}
+.wl-preview-device{margin:16px auto;max-width:100%;transition:max-width .2s}
+.wl-preview-device.mobile{max-width:340px}
+.wl-publish{padding:14px;background:var(--hub-soft);border-radius:12px;flex-wrap:wrap}
+.wl-publish .notice{flex-basis:100%;margin:0}
+[id^=wl-stage-]{scroll-margin-top:90px}
+.wl-result-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.wl-result-metrics .hub-metric{background:var(--glass);padding:16px}
+.wl-result-metrics .hub-metric strong{font-size:clamp(20px,3vw,32px)}
+.wl-trend{margin:16px 0}
+.wl-trend-bars{display:flex;align-items:end;gap:8px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line)}
+.wl-trend-bars>div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;flex:1 0 28px;max-width:80px;font-size:11px;color:var(--secondary)}
+.wl-trend-bars i{display:block;width:75%;background:linear-gradient(0deg,#d4c3fa,#6535ce);border-radius:5px 5px 0 0}
+.waitly-app .insight-card{padding:22px}
+.waitly-app .survey-comment{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+@media(max-width:900px){.waitly-app .studio-grid{grid-template-columns:minmax(0,1fr)}.wl-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.waitly-app .visual-studio{padding:16px}.wl-studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.wl-studio-steps button{padding:8px;font-size:12px}.wl-result-metrics .hub-metric{padding:10px}.wl-device-buttons button{font-size:11px}}
