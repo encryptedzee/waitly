@@ -13,3 +13,5 @@ test('focused scenes only advance on explicit completion, never ordinary typing 
  const css=read('app/creation-journey.css');assert.match(css,/ft-camera-in/);assert.match(css,/ft-cinematic-flow/);assert.match(css,/data-ambient-motion="paused"/);
  for(const p of ['app/business/workspace.js','app/collection-studio.js','app/page.js']){const s=read(p);assert.match(s,/quickAdvance=/);assert.match(s,/data-journey-next/)}
 });
+
+test('active scene announces progress and focuses errors without stealing focus from hidden drafts',()=>{const j=read('app/creation-journey.js');assert.match(j,/aria-live="polite" aria-atomic="true"/);assert.match(j,/ref=\{errorRef\} tabIndex=\{-1\}/);assert.match(j,/if\(!error\|\|!el\|\|el.closest\('\[hidden\]'\)\)return/);assert.match(j,/el.focus\(\{preventScroll:true\}\)/);assert.match(read('app/fluid-canvas.css'),/\.ft-journey-error:focus/);});

@@ -43,16 +43,18 @@
  --prism-base:#2b2138;--prism-ink:#8254ae;--prism-second:#ac607b;--prism-third:#43869d;--prism-warm:#b98468;--prism-center:rgba(28,23,35,.95);--prism-focus:#e0b8e8;
 }
 .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main{
- position:relative;isolation:isolate;min-height:calc(100dvh - 52px);overflow:clip;
+ position:relative;isolation:isolate;min-height:calc(100dvh - 52px);overflow:visible;
  background:var(--prism-base);
- /* A calm central light field surrounds the controls, with visible color at
-    the edges of the workspace. Color never affects the sidebar or guest links. */
+ /* Clip the decorative layer alone, not focus outlines, menus or content. */
 }
 .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
-.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after{
- content:"";position:absolute;pointer-events:none;z-index:-1;
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after{content:none}
+.ft-prism-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;border-radius:inherit;background:var(--prism-base)}
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before,
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after{
+ content:"";position:absolute;pointer-events:none;
 }
-.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before{
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before{
  inset:-14%;background:
  radial-gradient(ellipse at 75% 8%,var(--prism-ink) 0%,transparent 48%),
  radial-gradient(ellipse at 3% 42%,var(--prism-second) 0%,transparent 54%),
@@ -62,7 +64,7 @@
  transform:translate3d(var(--prism-shift-x),var(--prism-shift-y),0);
  transition:transform 720ms cubic-bezier(.22,1,.36,1);
 }
-.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after{
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after{
  inset:-14%;background:
  radial-gradient(ellipse at 49% 38%,var(--prism-center) 0%,var(--prism-center) 13%,transparent 65%),
  radial-gradient(ellipse at 87% 38%,var(--prism-second) 0%,transparent 45%),
@@ -100,9 +102,13 @@
  padding:13px 9px 9px;
 }
 .waitly-app.ft-cinematic-flow .ft-journey-scene{
- background:var(--prism-surface);border:1px solid var(--prism-edge);border-radius:17px;
- padding:clamp(20px,3.3vw,36px);box-shadow:0 18px 60px rgba(30,20,65,.12);
+ background:var(--prism-surface);border:1px solid var(--prism-edge);border-radius:14px;
+ padding:clamp(20px,3.3vw,32px);box-shadow:0 10px 34px rgba(30,20,65,.09);overflow-wrap:anywhere;
 }
+.ft-journey-error:focus{outline:2px solid var(--focus);outline-offset:3px}
+.ft-journey-heading h1:focus-visible{outline:2px solid var(--focus)!important;outline-offset:4px;border-radius:3px}
+.ft-journey-actions{flex-wrap:wrap}
+.ft-journey-top>span{max-width:60%;overflow-wrap:anywhere;text-align:right}
 .waitly-app.ft-cinematic-flow .ft-journey-heading h1{
  font-size:clamp(23px,2.5vw,29px);line-height:1.25;font-weight:700;letter-spacing:-.035em;
 }
@@ -122,10 +128,15 @@
 }
 .waitly-app.ft-fluid-home .ft-business-main>.ft-home{padding:clamp(20px,4vh,36px) 0 0}
 .waitly-app.ft-fluid-home .ft-home-head{
- align-items:center;margin-bottom:25px;gap:18px;
- padding:16px 18px;background:var(--prism-rail);border:1px solid var(--prism-edge);border-radius:11px;
+ position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;
+ margin:0 auto 28px;gap:16px;padding:clamp(24px,5vh,52px) 16px;max-width:670px;
+ background:none;border:0;border-radius:0;
 }
-.waitly-app.ft-fluid-home .ft-home-head h1{font-size:clamp(24px,2.7vw,30px)}
+.waitly-app.ft-fluid-home .ft-home-head::before{
+ content:"";position:absolute;inset:-18px -12px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at center,var(--prism-center) 0%,var(--prism-center) 37%,transparent 74%);
+}
+.waitly-app.ft-fluid-home .ft-home-head h1{font-size:clamp(24px,2.7vw,30px);overflow-wrap:anywhere}.ft-fluid-home .ft-home-head p{max-width:420px;margin:auto}.ft-fluid-home .ft-home-head .button{min-height:42px;padding:10px 17px;gap:8px}
 .waitly-app.ft-fluid-home .ft-home-stats,.waitly-app.ft-fluid-home .ft-list-surface{background:var(--prism-surface)}
 .waitly-app.ft-fluid-home .ft-home-stats>a{background:transparent}
 .waitly-app.ft-fluid-home .ft-home-stats>a:hover{background:var(--hover)}
@@ -138,18 +149,18 @@
  .waitly-app.ft-cinematic-flow .ft-journey-count{border:0;padding:0}
  .waitly-app.ft-cinematic-flow .ft-journey-scene{padding:19px 16px;border-radius:13px}
  .waitly-app.ft-fluid-home .ft-home{padding:32px 15px 48px}
- .waitly-app.ft-fluid-home .ft-home-head{padding:12px;gap:8px;align-items:flex-start}
+ .waitly-app.ft-fluid-home .ft-home-head{padding:20px 10px;gap:12px;align-items:center}
  .waitly-app.ft-fluid-home .ft-home-head .button{white-space:nowrap;font-size:12px;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){
- .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
- .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after,
+ .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before,
+ .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after,
  .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
   animation:none!important;transition:none!important;transform:none;translate:none;
  }
 }
-:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
-:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after,
+:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before,
+:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after,
 :root[data-ambient-motion="paused"] .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
  animation:none!important;transition:none!important;transform:none;translate:none;
 }
