@@ -95,3 +95,5 @@
 .fx-document-intro p{margin:0}
 .fx-file-requirements{background:var(--fx-surface);padding:14px;border:1px solid var(--fx-border);border-radius:14px}
 @media(max-width:540px){.fx-document-intro{grid-template-columns:1fr;gap:12px}.fx-document-intro>.fx-art{aspect-ratio:2.6}}
+
+.fx-file-quota{padding:16px;border:1px solid var(--fx-border);border-radius:15px;background:var(--fx-surface);margin:16px 0}.fx-file-quota progress{display:block;width:100%;height:10px;accent-color:var(--hub-accent);margin:10px 0}.fx-file-quota .fine{display:block}.fx-file-quota .split{gap:8px;flex-wrap:wrap}

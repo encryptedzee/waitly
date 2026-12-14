@@ -29,4 +29,4 @@ jobs:
           persist-credentials: false
       - run: |
           command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
-          for f in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/008_tracked_projects.sql db/009_private_files.sql db/032_extended_files.sql tests/sql/extended-files.test.sql db/033_business_workspace.sql tests/sql/business-workspace.test.sql; do psql -X -v ON_ERROR_STOP=1 -f "$f"; done
+          for f in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/008_tracked_projects.sql db/009_private_files.sql db/032_extended_files.sql tests/sql/extended-files.test.sql db/033_business_workspace.sql tests/sql/business-workspace.test.sql db/035_reusable_file_collections.sql tests/sql/reusable-files.test.sql; do psql -X -v ON_ERROR_STOP=1 -f "$f"; done
