@@ -1,3 +1,4 @@
+import {businessProfileReady} from '../../../lib/business-profile.mjs';
 import {mayPublishAffiliate,catalogKind} from '../../../lib/affiliate.mjs';
 import {enforceImageLimit} from '../../../lib/collection-limits.mjs';
 import {extendedFilesReady} from '../../../lib/file-policy.mjs';
@@ -48,7 +49,14 @@ export async function POST(req){
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
    let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(catalogKind(presentation.kind))survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions,presentation.kind==='affiliate')},names)}}catch(e){return reply({error:e.message},400)}
-   if(presentation){const access=await readAccountAccess(sql,creator.uid);if(presentation.kind==='affiliate'&&!mayPublishAffiliate(access))return reply({error:'Fultrail Business is required to publish affiliate campaigns.'},403);try{enforceImageLimit(presentation,access)}catch(e){return reply({error:e.message},403)}}
+   if(presentation){const access=await readAccountAccess(sql,creator.uid);if(presentation.kind==='affiliate'){
+    if(!mayPublishAffiliate(access))return reply({error:'Fultrail Business is required to publish affiliate campaigns.'},403);
+    if(!await businessProfileReady(sql))return reply({error:'Business onboarding infrastructure is not ready.'},503);
+    const [profile]=await sql`SELECT profile FROM waitly_business_profiles WHERE owner_uid=${creator.uid}`;
+    if(!profile?.profile)return reply({error:'Complete Business onboarding before publishing.'},409);
+    if(b.confirmPublic!==true||presentation.publicPreview!==true)return reply({error:'Confirm public storefront publication.'},400);
+    presentation=validatePresentation({...presentation,fields:{...presentation.fields,seller:profile.profile.name},publicPreview:true});
+   }try{enforceImageLimit(presentation,access)}catch(e){return reply({error:e.message},403)}}
    if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    if(survey&&(fileRequest||milestones.length))return reply({error:'Choose one collection workflow.'},400);
    if(requiresPlusForPublication(survey,presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'Fultrail Plus is required to publish surveys, feedback and polls. You can still design and preview your collection.'},403);
@@ -79,6 +87,7 @@ export async function POST(req){
    if(typeof b.enabled!=='boolean'||b.enabled&&b.confirmed!==true)return reply({error:'Confirm the public sharing choice.'},400);
    const [visual]=await sql`SELECT p.presentation,o.guest_hash FROM waitly_presentations p JOIN waitly_outcomes o ON o.id=p.outcome_id WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid}`;
    if(!visual||!share_ciphertext)return reply({error:'Public previews require a reusable visual collection.'},409);
+   if(visual.presentation.kind==='affiliate')return reply({error:'Business storefronts are public. Close the campaign to stop distribution.'},409);
    let next;try{const current=openShares(share_ciphertext,process.env.WAITLY_LINK_KEY,creator.uid,row.id);if(!validToken(current.guest)||digest(current.guest)!==visual.guest_hash)throw Error('Invalid share record.');next=prepareVisualSharing({row,presentation:visual.presentation,shares:current,survey:surveyConfig,enabled:b.enabled,confirmed:b.confirmed});validatePresentationMedia(next.presentation)}catch(e){return reply({error:e.message},409)}
    if(b.enabled&&requiresPlusForPublication(surveyConfig,next.presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'An active Fultrail Plus subscription is required to enable public research previews.'},403);
    const sealed=sealShares(next.shares,process.env.WAITLY_LINK_KEY,creator.uid,row.id);

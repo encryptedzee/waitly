@@ -57,3 +57,16 @@
 .wl-upload-thumb{display:block;max-width:100%;width:240px;max-height:180px;object-fit:contain;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin:12px 0}
 
 .wl-image-quota{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:10px;color:var(--secondary)}.wl-affiliate-disclosure{padding:12px 14px;border:1px solid currentColor;border-radius:12px;font-size:12px;opacity:.85}.wl-affiliate-cta{display:block;text-align:center;padding:10px;margin-top:10px;border-radius:9px;background:#6036b5;color:#fff!important;font-weight:700;font-size:13px;text-decoration:none}.wl-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;align-items:stretch}
+
+/* Minimal Business infrastructure surface; final visual art direction is Phase 2. */
+.wl-business-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--surface)}
+.wl-business-header>.button{margin-left:auto}
+.wl-business-shell{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 76px)}
+.wl-business-nav{display:flex;flex-direction:column;gap:6px;padding:24px 16px;border-right:1px solid var(--line);background:var(--surface)}
+.wl-business-nav button,.wl-business-nav a{display:block;text-align:left;padding:13px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;text-decoration:none;cursor:pointer}
+.wl-business-nav button.selected{background:var(--hub-soft);color:var(--hub-accent-text);font-weight:700}
+.wl-business-main{width:100%;max-width:1040px;min-width:0;padding:28px clamp(16px,4vw,42px)}
+.wl-business-main>.panel{margin-bottom:18px}
+.wl-business-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.wl-business-metrics h2{margin:8px 0 0}.wl-business-thumb{width:52px;height:52px;object-fit:contain;border-radius:8px}
+@media(max-width:720px){.wl-business-shell{grid-template-columns:1fr}.wl-business-nav{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.wl-business-nav button,.wl-business-nav a{white-space:nowrap;font-size:12px}.wl-business-metrics{gap:7px}.wl-business-metrics>.panel{padding:12px}}
