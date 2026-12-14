@@ -1,0 +1,13 @@
+.solutions-carousel{min-width:0;width:100%;margin:24px auto 0}
+.solutions-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 12px}
+.solutions-hint,.solutions-position{font-size:12px;color:var(--secondary);font-weight:600}
+.solutions-controls{display:flex;gap:6px;flex-shrink:0}
+.solutions-controls button{min-height:40px;min-width:40px;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--ink);padding:5px 12px;font-size:13px;font-weight:650}
+.solutions-track{position:relative;display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:8px 4px 18px;max-width:100%;align-items:stretch}
+.waitly-app .solutions-track .solution-slide{flex:0 0 calc((100% - 32px)/3.15);min-width:240px;max-width:390px;min-height:254px;scroll-snap-align:start;padding:24px;gap:12px;background:linear-gradient(145deg,var(--solution-tint),transparent 82%),var(--glass);border-radius:22px}
+.solution-slide[data-tone="0"]{--solution-tint:#718aff21}.solution-slide[data-tone="1"]{--solution-tint:#a46ef32b}.solution-slide[data-tone="2"]{--solution-tint:#28b9af25}.solution-slide[data-tone="3"]{--solution-tint:#eaaa5628}.solution-slide[data-tone="4"]{--solution-tint:#e57dae26}
+.waitly-app .solutions-track .solution-slide h3{font-size:21px;margin:0}.waitly-app .solutions-track .solution-slide p{font-size:14px;line-height:1.65;margin:0}.waitly-app .solutions-track .solution-slide small{font-size:12px;line-height:1.55}.waitly-app .solutions-track .solution-slide .button{margin-top:auto;text-align:left}
+.solutions-position{text-align:center;margin:6px 0 0}
+@media(max-width:900px){.waitly-app .solutions-track .solution-slide{flex-basis:calc((100% - 16px)/2.15);max-width:none}}
+@media(max-width:560px){.waitly-app .solutions-track .solution-slide{flex-basis:84%;min-width:0;min-height:245px;padding:20px}.solutions-toolbar{align-items:flex-start}.solutions-hint{max-width:150px}.solutions-controls button{padding:5px 9px}}
+@media(prefers-reduced-motion:reduce){.solutions-track,.waitly-app .solutions-track .solution-slide{scroll-behavior:auto;transition:none}}
