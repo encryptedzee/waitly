@@ -3,6 +3,7 @@ import {useEffect,useState,useRef} from 'react';
 import {validateBusinessProfile} from '../../lib/business-profile.mjs';
 import {makeStudioDraft,studioPayload,saveCatalogItem,blankProduct,MAX_PRODUCTS,MAX_PRODUCT_PHOTO} from '../../lib/studio.mjs';
 import {prepareImage} from '../../lib/image-preparation.mjs';
+import {MEDIA_BUDGET} from '../../lib/media-budget.mjs';
 import VisualPage from '../visual-page.js';
 import ShareChannels from '../share-channels.js';
 const initialProfile={name:'',type:'affiliate',description:'',website:''};
@@ -17,7 +18,7 @@ export default function BusinessWorkspace(){
  function start(){setError('');const d=makeStudioDraft('affiliate');setDraft({...d,fields:{...d.fields,seller:data.profile.name},publicPreview:true,relay:true,target:200,deadline:future()});setItem(null);setStep(0);setApproved(false);setPublished(null);setTab('create')}
  async function saveProfile(e){e.preventDefault();if(locked.current)return;setError('');let p;try{p=validateBusinessProfile(profile)}catch(e){setError(e.message);return}locked.current=true;setBusy(true);try{const x=await call('/api/business',{action:'profile',profile:p});setData(d=>({...d,profile:x.profile}));setProfile(x.profile);setTab('overview')}catch(e){setError(e.message)}finally{locked.current=false;setBusy(false)}}
  function saveItem(){try{const items=saveCatalogItem(draft.items,item.index,item.value);if(!items[item.index??items.length-1].affiliateUrl)throw Error('Add the merchant or affiliate destination.');patch({items});setItem(null);setError('')}catch(e){setError(e.message)}}
- async function attach(e){const file=e.target.files?.[0];e.target.value='';if(!file||locked.current)return;locked.current=true;setBusy(true);setError('');try{const photo=await prepareImage(file,{limit:MAX_PRODUCT_PHOTO,dimension:480});setItem(x=>x?{...x,value:{...x.value,photo}}:x)}catch(e){setError(e.message)}finally{locked.current=false;setBusy(false)}}
+ async function attach(e){const file=e.target.files?.[0];e.target.value='';if(!file||locked.current)return;locked.current=true;setBusy(true);setError('');try{const photo=await prepareImage(file,{limit:MAX_PRODUCT_PHOTO,dimension:MEDIA_BUDGET.productDimension});setItem(x=>x?{...x,value:{...x.value,photo}}:x)}catch(e){setError(e.message)}finally{locked.current=false;setBusy(false)}}
  function advance(){setError('');try{if(item)throw Error('Save or cancel the product you are editing.');studioPayload('affiliate',draft);setStep(1);setApproved(false)}catch(e){setError(e.message)}}
  async function publish(){if(!approved||locked.current)return;setError('');locked.current=true;setBusy(true);try{const body=studioPayload('affiliate',draft);const x=await call('/api/outcomes',{...body,confirmPublic:true});if(!x.id||x.publicPreview!==true)throw Error('Publication not confirmed. Check your campaigns before retrying.');setPublished({id:x.id,url:location.origin+'/v/'+x.id});setDraft(null);setTab('published');try{const d=await call('/api/business',{action:'read'});setData(d)}catch{}}catch(e){setError(e.message)}finally{locked.current=false;setBusy(false)}}
  const campaigns=data?.campaigns||[];

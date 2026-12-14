@@ -1,3 +1,4 @@
+import {MEDIA_BUDGET,LEGACY_PRESENTATION_BYTES,largerMediaReady} from '../../../lib/media-budget.mjs';
 import {businessProfileReady} from '../../../lib/business-profile.mjs';
 import {mayPublishAffiliate,catalogKind} from '../../../lib/affiliate.mjs';
 import {enforceImageLimit} from '../../../lib/collection-limits.mjs';
@@ -26,9 +27,10 @@ function reply(data,status=200){return Response.json(data,{status,headers:{'Cach
 export async function POST(req){
  try{
   if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({error:'JSON required'},415);
-  const raw=await req.text();if(raw.length>130000)return reply({error:'Request too large'},413);
+  const raw=await req.text();if(raw.length>MEDIA_BUDGET.request)return reply({error:'Request too large'},413);
   let b;try{b=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
   if(!b||typeof b!=='object')return reply({error:'Invalid request'},400);
+  if(raw.length>130000&&b.action!=='create')return reply({error:'Request too large'},413);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
   const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview'].includes(b.action);
@@ -49,7 +51,7 @@ export async function POST(req){
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
    let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(catalogKind(presentation.kind))survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions,presentation.kind==='affiliate')},names)}}catch(e){return reply({error:e.message},400)}
-   if(presentation){const access=await readAccountAccess(sql,creator.uid);if(presentation.kind==='affiliate'){
+   if(presentation){if(new TextEncoder().encode(JSON.stringify(presentation)).length>LEGACY_PRESENTATION_BYTES&&!await largerMediaReady(sql))return reply({error:'Enhanced photo storage is not available yet. Your draft is safe; retry later.'},503);const access=await readAccountAccess(sql,creator.uid);if(presentation.kind==='affiliate'){
     if(!mayPublishAffiliate(access))return reply({error:'Fultrail Business is required to publish affiliate campaigns.'},403);
     if(!await businessProfileReady(sql))return reply({error:'Business onboarding infrastructure is not ready.'},503);
     const [profile]=await sql`SELECT profile FROM waitly_business_profiles WHERE owner_uid=${creator.uid}`;
