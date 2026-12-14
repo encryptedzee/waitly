@@ -1,0 +1,55 @@
+
+/* Quiet, focused flows using the existing Fultrail theme tokens. */
+.waitly-app .wl-studio-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;box-shadow:none;max-width:1000px;margin:22px auto}
+.waitly-app .wl-studio-steps button{padding:11px 8px;gap:8px;justify-content:center}
+.waitly-app .wl-studio-steps b{width:29px;height:29px;font-size:12px}
+.waitly-app .wl-studio-steps button span{font-size:12px;min-width:0;overflow-wrap:anywhere}
+.waitly-app .wl-stage-meter{height:4px;border-radius:12px;background:var(--line);overflow:hidden;margin-bottom:24px}
+.waitly-app .wl-stage-meter>span{height:100%;display:block;background:var(--hub-accent);border-radius:12px;transition:width .25s ease}
+.waitly-app .studio-flow.studio-single-flow{max-width:760px}
+.waitly-app .studio-flow.studio-review-flow{grid-template-columns:minmax(230px,.66fr) minmax(0,1.8fr)}
+.waitly-app .studio-flow .studio-editor{padding:clamp(18px,4vw,32px)}
+.wl-publish-summary{padding:20px;border-radius:16px;background:var(--raised);border:1px solid var(--line);margin:16px 0;overflow-wrap:anywhere}
+.wl-publish-summary h2{font-size:24px;margin:8px 0}
+.wl-privacy-chip{display:inline-block;border-radius:30px;border:1px solid var(--line);padding:5px 10px;font-size:12px;background:var(--surface)}
+.wl-inline-processing{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;color:var(--text)}
+.wl-inline-processing p{font-size:12px;color:var(--secondary);margin:4px 0 0}
+.wl-progress-orbit{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--hub-accent);border-radius:50%;animation:wl-progress-rotate .8s linear infinite;flex:none}
+@keyframes wl-progress-rotate{to{transform:rotate(360deg)}}
+.waitly-app .studio-done-mark.wl-success-orbit{width:76px;height:76px;background:var(--teal-soft);color:var(--teal);animation:wl-success-enter .35s ease-out}
+.wl-success-orbit svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.wl-success-orbit circle{opacity:.25}
+.wl-success-orbit path{stroke-dasharray:38;stroke-dashoffset:38;animation:wl-success-draw .42s .12s ease-out forwards}
+@keyframes wl-success-draw{to{stroke-dashoffset:0}}
+@keyframes wl-success-enter{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.waitly-app .wl-brand-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px;margin:16px 0}
+.waitly-app .wl-brand-channels>.button{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;min-height:84px;padding:10px 5px;font-size:12px;white-space:normal;box-shadow:none;border-color:var(--line);background:var(--surface)}
+.wl-channel-icon{display:grid;place-items:center;border-radius:13px;width:42px;height:42px;color:white;flex:none}
+.wl-channel-icon svg{width:24px;height:24px}
+.wl-whatsapp{background:#128c7e}.wl-telegram{background:#229ed9}.wl-email{background:#5369c4}.wl-sms{background:#43845b}.wl-more{background:#687385}
+.wl-copy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 14px;border:1px solid var(--line);background:var(--raised);border-radius:12px;margin-bottom:15px}
+.wl-copy-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--secondary)}
+.wl-copy-row>.button{flex:none}
+.wl-settings-intro{margin-bottom:26px}
+.wl-settings-intro h1{margin:8px 0;font-size:clamp(30px,4vw,42px)}
+.wl-settings-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:26px;align-items:start}
+.wl-settings-menu{display:grid;gap:5px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.wl-settings-menu button{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--secondary);text-align:left;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.wl-settings-menu button.selected{background:var(--hub-soft);color:var(--hub-accent-text)}
+.wl-settings-menu button>span:first-of-type{flex:1}
+.wl-settings-menu button>span:last-child{font-size:21px;opacity:.5}
+.wl-settings-body{min-width:0}
+.wl-settings-heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.wl-settings-heading h2,.wl-settings-heading p{margin:0}
+.wl-setting-icon{width:52px;height:52px;background:var(--hub-soft);border-radius:14px;color:var(--hub-accent-text);display:grid;place-items:center;flex:none}
+.wl-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 0;border-top:1px solid var(--line)}
+.wl-setting-row>div{min-width:0}
+.wl-setting-row p{margin:5px 0 0}
+.wl-setting-row>.button{flex:none}
+.wl-file-summary{display:flex;gap:12px;justify-content:space-between;padding:12px;border:1px solid var(--line);background:var(--raised);border-radius:12px;font-size:12px;color:var(--secondary)}
+.wl-selected-file{display:flex;align-items:center;gap:8px;padding:9px;border-radius:9px;background:var(--hub-soft);color:var(--text);max-width:100%;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:900px){.waitly-app .studio-flow.studio-review-flow{grid-template-columns:minmax(0,1fr)}.wl-settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}.wl-settings-menu{grid-template-columns:repeat(4,minmax(0,1fr))}.wl-settings-menu button{flex-direction:column;justify-content:center;text-align:center;gap:5px;font-size:11px}.wl-settings-menu button>span:last-child{display:none}}
+@media(max-width:540px){.waitly-app .wl-studio-steps button{flex-direction:column;gap:5px;padding:8px 3px}.waitly-app .wl-studio-steps button span{font-size:10px}.wl-setting-row{align-items:flex-start;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.wl-progress-orbit,.wl-success-orbit,.wl-success-orbit path{animation:none!important}.wl-success-orbit path{stroke-dashoffset:0}.wl-stage-meter>span{transition:none!important}}
+:root[data-ambient-motion="paused"] .wl-progress-orbit,:root[data-ambient-motion="paused"] .wl-success-orbit,:root[data-ambient-motion="paused"] .wl-success-orbit path{animation:none!important}
+:root[data-ambient-motion="paused"] .wl-success-orbit path{stroke-dashoffset:0}
