@@ -1,3 +1,5 @@
+import {mayPublishAffiliate,catalogKind} from '../../../lib/affiliate.mjs';
+import {enforceImageLimit} from '../../../lib/collection-limits.mjs';
 import {extendedFilesReady} from '../../../lib/file-policy.mjs';
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
@@ -45,7 +47,8 @@ export async function POST(req){
   }
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
-   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(presentation.kind==='offer')survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions)},names)}}catch(e){return reply({error:e.message},400)}
+   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(catalogKind(presentation.kind))survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions,presentation.kind==='affiliate')},names)}}catch(e){return reply({error:e.message},400)}
+   if(presentation){const access=await readAccountAccess(sql,creator.uid);if(presentation.kind==='affiliate'&&!mayPublishAffiliate(access))return reply({error:'Fultrail Business is required to publish affiliate campaigns.'},403);try{enforceImageLimit(presentation,access)}catch(e){return reply({error:e.message},403)}}
    if(b.fileRequest!==undefined&&typeof b.fileRequest!=='boolean')return reply({error:'Invalid file request'},400);const fileRequest=b.fileRequest===true;if(fileRequest&&(!filesEnabled()||milestones.length))return reply({error:'Document collection is not available.'},409);
    if(survey&&(fileRequest||milestones.length))return reply({error:'Choose one collection workflow.'},400);
    if(requiresPlusForPublication(survey,presentation)&&!mayPublishResearch(await readAccountAccess(sql,creator.uid)))return reply({error:'Fultrail Plus is required to publish surveys, feedback and polls. You can still design and preview your collection.'},403);

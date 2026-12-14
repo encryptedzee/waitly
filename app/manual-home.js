@@ -3,6 +3,7 @@ import Glyph from './glyph.js';
 import SolutionsCarousel from './solutions-carousel.js';
 const sectors=[
  ['Businesses','request','Customer feedback and approvals','feedback','customer-voice'],
+ ['Affiliate Marketing','request','Business · Recommend products and measure community reach','affiliate'],
  ['Researchers','chart','Research questionnaires and field data','survey','research-study'],
  ['Students','file','Academic research and assignments','survey','research-study'],
  ['Universities','file','Student feedback and campus requests','feedback'],
