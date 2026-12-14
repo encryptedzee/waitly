@@ -5,3 +5,7 @@ out/
 !.env.example
 *.log
 .vercel/
+.open-next/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
