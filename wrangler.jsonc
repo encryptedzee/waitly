@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fultrail",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
   "compatibility_date": "2026-12-08",
   "compatibility_flags": [
     "nodejs_compat",
@@ -23,5 +23,10 @@
   "observability": {
     "enabled": true
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "triggers": {
+    "crons": [
+      "0 9 * * *"
+    ]
+  }
 }
