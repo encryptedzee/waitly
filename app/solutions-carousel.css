@@ -11,3 +11,14 @@
 @media(max-width:900px){.waitly-app .solutions-track .solution-slide{flex-basis:calc((100% - 16px)/2.15);max-width:none}}
 @media(max-width:560px){.waitly-app .solutions-track .solution-slide{flex-basis:84%;min-width:0;min-height:245px;padding:20px}.solutions-toolbar{align-items:flex-start}.solutions-hint{max-width:150px}.solutions-controls button{padding:5px 9px}}
 @media(prefers-reduced-motion:reduce){.solutions-track,.waitly-app .solutions-track .solution-slide{scroll-behavior:auto;transition:none}}
+
+/* Workspace-specific sizing. The whole solution card opens the existing template. */
+.waitly-app .wl-dashboard-grid>div,.waitly-app .wl-dashboard-grid>div>section{min-width:0}
+.waitly-app .dashboard-solutions{margin:16px 0 24px;container-type:inline-size}
+.waitly-app .dashboard-solutions .solutions-track{scroll-padding-inline:4px}
+.waitly-app .dashboard-solutions .dashboard-solution-card{flex:0 0 clamp(230px,37%,340px);min-width:0;max-width:none;min-height:218px;padding:22px;gap:12px;color:var(--text);text-align:left;cursor:pointer;align-items:flex-start;white-space:normal}
+.waitly-app .dashboard-solution-title{font-size:19px;font-weight:800;line-height:1.22;letter-spacing:-.025em}
+.waitly-app .dashboard-solution-description{font-size:13px;line-height:1.55;color:var(--secondary)}
+.waitly-app .dashboard-solution-action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--hub-accent-text);font-weight:750;font-size:12px}
+.waitly-app .dashboard-solution-card:hover{border-color:var(--line-strong)}
+@container(max-width:480px){.waitly-app .dashboard-solutions .dashboard-solution-card{flex-basis:84%;min-height:210px;padding:18px}}
