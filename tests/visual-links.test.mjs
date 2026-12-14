@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {actionLabel,validateVisualOptions,visualShareUrl,previewDescription,resolveVisualOrigin,isExplicitPublicVisual} from '../lib/visual-links.mjs';
+import {responseActionAvailable,actionLabel,validateVisualOptions,visualShareUrl,previewDescription,resolveVisualOrigin,isExplicitPublicVisual} from '../lib/visual-links.mjs';
 import {makeStudioDraft,studioPayload} from '../lib/studio.mjs';
 const id='a1111111-b222-4333-8444-c55555555555',origin='https://waitly.example';
 test('public previews are explicit, and private links remain unchanged',()=>{assert.deepEqual(validateVisualOptions({}),{});assert.equal(visualShareUrl(origin,{id,guest:'private',reusable:true}),origin+'/#o=private');assert.equal(visualShareUrl(origin,{id,guest:'private',publicPreview:true,reusable:true}),origin+'/v/'+id)});
@@ -21,3 +21,5 @@ test('public metadata requires opt-in in both presentation and authenticated sha
  assert.equal(isExplicitPublicVisual(id,{},share),false);
  assert.equal(isExplicitPublicVisual('invalid',presentation,{...share,id:'invalid'}),false);
 });
+
+test('response CTA only appears after confirmed unsubmitted status for this link',()=>{const survey={open:true},link='test-link',state={link,ready:true,done:false};assert.equal(responseActionAvailable(survey,state,link),true);for(const s of [null,{...state,ready:false},{...state,done:true},{...state,link:'other'}])assert.equal(responseActionAvailable(survey,s,link),false);assert.equal(responseActionAvailable({open:false},state,link),false);assert.equal(responseActionAvailable({open:true,submitted:true},state,link),false)});
