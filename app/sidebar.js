@@ -3,8 +3,9 @@ import {useEffect,useRef,useState} from 'react';
 import Glyph from './glyph.js';
 import {activeDestination,primaryDestinations} from '../lib/navigation.mjs';
 import {templates} from '../lib/templates.mjs';
+import {workspacePresentation} from '../lib/workspace-presentation.mjs';
 export default function Sidebar({collapsed,onToggle,view,tab,businessSection,businessName,isBusiness,history,user,access,accessUnverified,operationSection,onNavigate,onLogout,activeId}){
- const active=activeDestination(view,tab,operationSection,businessSection),planLabel=accessUnverified?'':access?.plan==='plus'?'Plus':access?.plan==='pro'?'Legacy Pro':isBusiness?'Business':'Free';
+ const active=activeDestination(view,tab,operationSection,businessSection),planLabel=workspacePresentation(access,!accessUnverified).label;
  const items=primaryDestinations(access,accessUnverified),[query,setQuery]=useState(''),[unread,setUnread]=useState(null),[accountOpen,setAccountOpen]=useState(false),dialog=useRef(null),accountMenu=useRef(null);
  const searchItems=[...items,...templates.map(t=>['solution:'+t.id,t.title,t.icon]),['plans','Settings & billing','list'],...(isBusiness?[['business-profile','Business profile','users']]:[])];
  function search(){setQuery('');if(!dialog.current?.open)dialog.current?.showModal()}

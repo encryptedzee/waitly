@@ -11,6 +11,7 @@ import './compact-workspace.css';
 import './creation-journey.css';
 import './fluid-canvas.css';
 import './editorial-discovery.css';
+import './workspace-personalities.css';
 import AmbientBackground from './ambient-background.js';
 import {ambientMotionBootstrap} from '../lib/ambient-motion.mjs';
 import {Manrope} from 'next/font/google';

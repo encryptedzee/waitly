@@ -1,0 +1,56 @@
+/* Fultrail Prism / plan personalities
+   One component system, equal visual quality. Plan-specific accents are
+   limited to authenticated workspace chrome, Home and discovery headers.
+   Creation palettes stay solution-driven. Public pages stay independent. */
+.waitly-app[data-workspace-style="free"]{
+ --tier-accent:#426d61;--tier-editorial-a:rgba(115,177,158,.24);--tier-editorial-b:rgba(175,165,199,.17);
+}
+.waitly-app[data-workspace-style="plus"]{
+ --tier-accent:#4f60a2;--tier-editorial-a:rgba(121,155,216,.25);--tier-editorial-b:rgba(161,142,210,.20);
+}
+.waitly-app[data-workspace-style="business"]{
+ --tier-accent:#6b529b;--tier-editorial-a:rgba(154,131,207,.23);--tier-editorial-b:rgba(115,176,165,.20);
+}
+:root[data-theme="dark"] .waitly-app[data-workspace-style="free"]{
+ --tier-accent:#a0cebd;--tier-editorial-a:rgba(62,117,102,.28);--tier-editorial-b:rgba(99,83,132,.23);
+}
+:root[data-theme="dark"] .waitly-app[data-workspace-style="plus"]{
+ --tier-accent:#b4c0f2;--tier-editorial-a:rgba(61,92,163,.30);--tier-editorial-b:rgba(108,77,157,.25);
+}
+:root[data-theme="dark"] .waitly-app[data-workspace-style="business"]{
+ --tier-accent:#c9b3f9;--tier-editorial-a:rgba(102,72,183,.28);--tier-editorial-b:rgba(37,126,134,.23);
+}
+/* Business retains the previously accepted original violet/teal Prism
+   atmosphere defined in fluid-canvas.css. Free and Plus use sibling palettes. */
+.waitly-app.ft-fluid-home:not(.ft-cinematic-flow)[data-workspace-style="free"] .app-main{
+ --prism-base:#e4eee7;--prism-ink:#83b5a3;--prism-second:#bbc5dc;--prism-third:#90c6c3;--prism-warm:#e6ccaa;
+ --prism-center:rgba(249,253,250,.96);--prism-surface:rgba(255,255,255,.95);--prism-edge:rgba(255,255,255,.72);--prism-rail:rgba(249,252,250,.93);--prism-focus:#426d61;
+}
+.waitly-app.ft-fluid-home:not(.ft-cinematic-flow)[data-workspace-style="plus"] .app-main{
+ --prism-base:#e4e8fa;--prism-ink:#6b8ad1;--prism-second:#a49cde;--prism-third:#85c3d8;--prism-warm:#e0c8ed;
+ --prism-center:rgba(249,250,255,.96);--prism-surface:rgba(255,255,255,.95);--prism-edge:rgba(255,255,255,.72);--prism-rail:rgba(248,250,255,.93);--prism-focus:#4f60a2;
+}
+:root[data-theme="dark"] .waitly-app.ft-fluid-home:not(.ft-cinematic-flow)[data-workspace-style="free"] .app-main{
+ --prism-base:#192a28;--prism-ink:#367e6c;--prism-second:#52647f;--prism-third:#26777e;--prism-warm:#9b8060;
+ --prism-center:rgba(20,28,27,.96);--prism-surface:rgba(25,31,30,.97);--prism-edge:rgba(190,222,210,.16);--prism-rail:rgba(22,30,28,.94);--prism-focus:#a0cebd;
+}
+:root[data-theme="dark"] .waitly-app.ft-fluid-home:not(.ft-cinematic-flow)[data-workspace-style="plus"] .app-main{
+ --prism-base:#1b223b;--prism-ink:#425db1;--prism-second:#7854b6;--prism-third:#327e9d;--prism-warm:#a780b9;
+ --prism-center:rgba(21,24,38,.96);--prism-surface:rgba(27,30,43,.97);--prism-edge:rgba(193,202,245,.16);--prism-rail:rgba(24,28,42,.94);--prism-focus:#b4c0f2;
+}
+.waitly-app[data-workspace-style] .ft-workspace-caption small{color:var(--tier-accent,var(--secondary))}
+.waitly-app[data-workspace-style].ft-compact-workspace .side-item.active:not(.side-new){box-shadow:inset 2px 0 var(--tier-accent,var(--line-strong))}
+.waitly-app[data-workspace-style] .ft-editorial-header{
+ background:radial-gradient(ellipse at 95% 5%,var(--tier-editorial-a,transparent),transparent 63%),radial-gradient(ellipse at 68% 100%,var(--tier-editorial-b,transparent),transparent 70%),var(--surface);
+}
+.waitly-app[data-workspace-style] .ft-editorial-header[data-library="templates"]{
+ background:radial-gradient(ellipse at 95% 0%,var(--tier-editorial-b,transparent),transparent 62%),radial-gradient(ellipse at 65% 100%,var(--tier-editorial-a,transparent),transparent 70%),var(--surface);
+}
+.ft-home-plan{display:inline-flex;align-items:center;gap:6px;margin:0 0 11px;color:var(--tier-accent,var(--secondary));font-size:11px;font-weight:650;line-height:1.4}
+.ft-home-plan>i{display:block;width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+.ft-home-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.waitly-app.ft-fluid-home .ft-home-actions .button{white-space:normal}
+.ft-home-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 11px;border:1px solid var(--prism-edge,var(--line));border-radius:8px;background:var(--prism-rail,var(--surface));color:var(--text);font-size:12px;font-weight:600;text-decoration:none}
+.ft-home-shortcut:hover{background:var(--surface)}.ft-home-shortcut>svg,.ft-home-shortcut>span{color:var(--tier-accent,var(--secondary));flex:none}
+.ft-home-shortcut:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:760px){.ft-home-actions{gap:8px}.ft-home-shortcut{min-height:40px;padding:8px 10px}.ft-home-plan{margin-bottom:8px}}
