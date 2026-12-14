@@ -13,14 +13,22 @@
 .ft-business-main>.ft-journey{padding-top:0}
 .ft-journey-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--secondary);font-size:12px;margin-bottom:36px}.ft-journey-top .back{margin:0;font-size:12px}
 .ft-liquid-journey{position:sticky;top:78px;align-self:start;margin:0;min-width:0}
-.ft-journey-count{display:grid;gap:3px;color:var(--secondary);padding:0 0 14px 5px}
-.ft-scene-number{color:var(--text);font-size:24px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.035em}.ft-scene-number small{font-size:12px;color:var(--subtle);font-weight:500}.ft-scene-current{font-size:11px;font-weight:600;color:var(--secondary)}
-.ft-liquid-rail{position:relative;height:clamp(224px,40vh,345px)}
-.ft-liquid-map{position:absolute;left:0;top:0;width:42px;height:100%;overflow:visible;color:var(--journey-accent)}
-.ft-liquid-trace{stroke:currentColor;opacity:.4}.ft-liquid-station circle{fill:var(--surface);stroke:var(--journey-accent);stroke-opacity:.48;stroke-width:1.5}.ft-liquid-station.past circle{fill:var(--journey-accent);opacity:.7}.ft-liquid-station.current circle{stroke-opacity:1}
-.ft-liquid-labels{position:absolute;inset:0 0 0 46px;list-style:none;margin:0;padding:0}.ft-liquid-labels li{position:absolute;transform:translateY(-50%);display:flex;gap:7px;align-items:center;font-size:11px;line-height:1.25;color:var(--subtle)}.ft-liquid-labels li span:first-child{font-size:10px;font-variant-numeric:tabular-nums;opacity:.72}.ft-liquid-labels li.current{color:var(--text);font-weight:650}.ft-liquid-labels li.past{color:var(--secondary)}
-.ft-liquid-light{color:var(--journey-accent)}.ft-liquid-core{fill:currentColor}.ft-liquid-halo{stroke:currentColor;stroke-width:1.4;fill:none;opacity:.5;transform-origin:center}.ft-liquid-light.settled .ft-liquid-halo{animation:ft-halo-settle 650ms cubic-bezier(.2,.8,.2,1) both}.ft-liquid-light.travelling .ft-liquid-core{opacity:.95}
-@keyframes ft-halo-settle{from{transform:scale(.7);opacity:.75}to{transform:scale(1.3);opacity:.22}}
+/* One continuous trace, aligned with a semantic list. Equal rows grow
+   together for long labels and text zoom; no stretched/rotated SVG. */
+.ft-journey-count{display:grid;gap:5px;color:var(--secondary);padding:2px 7px 13px}
+.ft-scene-number{color:var(--text);font-size:24px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.035em}.ft-scene-number small{font-size:12px;color:var(--secondary);font-weight:500}.ft-scene-current{font-size:12px;font-weight:600;color:var(--secondary);overflow-wrap:anywhere}
+.ft-liquid-rail{position:relative;isolation:isolate;min-width:0}
+.ft-liquid-rail::before{content:"";position:absolute;z-index:0;left:12px;top:var(--rail-inset);bottom:var(--rail-inset);width:1px;background:var(--line-strong);transform:translateX(-50%);pointer-events:none}
+.ft-liquid-labels{position:relative;display:grid;grid-auto-rows:minmax(36px,1fr);list-style:none;margin:0;padding:0;min-width:0}
+.ft-liquid-labels li{position:relative;display:grid;grid-template-columns:24px 19px minmax(0,1fr);align-items:center;gap:0;min-width:0;padding:5px 3px 5px 0;margin:0;font-size:12px;line-height:1.35;color:var(--secondary);border-radius:6px}
+.ft-stage-index{font-size:10px;font-variant-numeric:tabular-nums;color:var(--secondary);font-weight:500}
+.ft-stage-label{min-width:0;overflow-wrap:anywhere}
+.ft-liquid-labels li.current{background:color-mix(in srgb,var(--journey-accent) 10%,transparent);color:var(--text);font-weight:650}
+.ft-liquid-labels li.current .ft-stage-index{color:var(--journey-accent);font-weight:700}
+.ft-liquid-station{display:block;position:relative;justify-self:center;z-index:1;width:8px;height:8px;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface)}
+.ft-liquid-labels li.past .ft-liquid-station{background:var(--journey-accent);border-color:var(--journey-accent);opacity:.7}
+.ft-liquid-labels li.current .ft-liquid-station{border-color:var(--journey-accent);width:12px;height:12px}
+.ft-liquid-light{position:absolute;z-index:2;pointer-events:none;left:12px;top:var(--rail-position);width:8px;height:8px;border-radius:50%;background:var(--journey-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--journey-accent) 20%,transparent);transform:translate(-50%,-50%);transition:top 420ms cubic-bezier(.22,1,.36,1)}
 .ft-journey-scene{min-width:0;--scene-from:18px;animation:ft-camera-in 380ms cubic-bezier(.16,1,.3,1) both;transform-origin:50% 15%}
 .ft-journey-scene[data-direction="back"]{--scene-from:-14px}
 @keyframes ft-camera-in{from{opacity:.25;transform:translate3d(0,var(--scene-from),0) scale(.988)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
@@ -46,10 +54,10 @@
 .ft-compact-workspace .ft-unread{flex:none;font-size:10px;background:var(--hover);color:var(--text);font-weight:700;min-width:19px;text-align:center;padding:2px 5px;border-radius:6px}.ft-account-chevron{flex:none;color:var(--secondary);font-size:18px}
 .ft-account-popover{position:fixed;z-index:40;left:236px;bottom:12px;width:195px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 25px #0002}.ft-account-popover .side-item{width:100%}
 .waitly-app.ft-compact-workspace .side-item.active:not(.side-new){background:var(--hover);font-weight:550;box-shadow:inset 2px 0 var(--line-strong)}
-@media(max-width:940px){.waitly-app .ft-journey{grid-template-columns:114px minmax(0,1fr);column-gap:22px;padding:26px 22px 54px}.ft-liquid-labels{left:36px}.ft-liquid-map{width:32px}.ft-liquid-labels li{gap:4px;font-size:10px}}
+@media(max-width:940px){.waitly-app .ft-journey{display:block;max-width:760px;padding:26px 22px 54px}.ft-journey-top{margin-bottom:18px}.ft-liquid-journey{position:static;margin:0 0 15px}.ft-journey-count{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0}.ft-scene-number{font-size:18px}.ft-liquid-rail{display:none}}
 @media(max-width:760px){.waitly-app .ft-journey{display:block;padding:22px 18px 44px;max-width:650px}.ft-journey-top{margin-bottom:22px}.ft-liquid-journey{position:static;margin:0 0 20px}.ft-journey-count{display:flex;align-items:center;gap:9px;padding:0 0 10px;border-bottom:1px solid var(--line)}.ft-scene-number{font-size:17px}.ft-scene-current{margin-left:auto}.ft-liquid-rail,.ft-scene-kicker{display:none}.ft-journey-heading{margin-bottom:17px}.ft-journey-actions .button{min-width:95px}.ft-account-popover{position:absolute;left:12px;bottom:58px;width:calc(100% - 24px)}.ft-journey-count{font-size:11px}.ft-completion-hint{display:none}}
-@media(prefers-reduced-motion:reduce){.ft-journey-scene,.ft-product-scene,.ft-journey-check,.ft-liquid-halo,.ft-journey-success .channel-grid>*,.waitly-app.ft-cinematic-flow .app-main>main::after{animation:none!important;transition:none!important}}
-[data-ambient-motion="paused"] .ft-journey-scene,[data-ambient-motion="paused"] .ft-product-scene,[data-ambient-motion="paused"] .ft-journey-check,[data-ambient-motion="paused"] .ft-liquid-halo,[data-ambient-motion="paused"] .ft-journey-success .channel-grid>*,[data-ambient-motion="paused"] .waitly-app.ft-cinematic-flow .app-main>main::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.ft-journey-scene,.ft-product-scene,.ft-journey-check,.ft-liquid-light,.ft-journey-success .channel-grid>*,.waitly-app.ft-cinematic-flow .app-main>main::after{animation:none!important;transition:none!important}}
+[data-ambient-motion="paused"] .ft-journey-scene,[data-ambient-motion="paused"] .ft-product-scene,[data-ambient-motion="paused"] .ft-journey-check,[data-ambient-motion="paused"] .ft-liquid-light,[data-ambient-motion="paused"] .ft-journey-success .channel-grid>*,[data-ambient-motion="paused"] .waitly-app.ft-cinematic-flow .app-main>main::after{animation:none!important;transition:none!important}
 
 /* Contextual atmosphere, independent from the account plan and published page theme. */
 [data-experience-tone="research"]{--ft-fluid-a:rgba(111,159,195,.17);--ft-fluid-b:rgba(147,139,199,.14);--ft-fluid-c:rgba(159,195,207,.13);--ft-flow-light:#527a9d}

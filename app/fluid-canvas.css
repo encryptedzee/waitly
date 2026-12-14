@@ -88,7 +88,7 @@
  --journey-accent:var(--prism-focus);
  padding-top:clamp(26px,6vh,72px);
  padding-bottom:clamp(50px,10vh,120px);
- grid-template-columns:154px minmax(0,1fr);
+ grid-template-columns:166px minmax(0,1fr);
 }
 .waitly-app.ft-cinematic-flow .ft-journey-top{
  margin-bottom:20px;
@@ -98,8 +98,8 @@
  background:var(--prism-rail);color:var(--text);border-radius:7px;padding:6px 9px;font-size:12px;
 }
 .waitly-app.ft-cinematic-flow .ft-liquid-journey{
- background:var(--prism-rail);border:1px solid var(--prism-edge);border-radius:12px;
- padding:13px 9px 9px;
+ background:var(--prism-rail);border:0;border-radius:9px;
+ padding:10px 7px 8px;
 }
 .waitly-app.ft-cinematic-flow .ft-journey-scene{
  background:var(--prism-surface);border:1px solid var(--prism-edge);border-radius:14px;
@@ -116,12 +116,7 @@
 .waitly-app.ft-cinematic-flow .ft-scene-kicker{color:var(--prism-focus)}
 .waitly-app.ft-cinematic-flow .ft-journey-actions{margin-top:22px}
 .waitly-app.ft-cinematic-flow .ft-journey-body .panel{box-shadow:none}
-.waitly-app.ft-cinematic-flow .ft-liquid-labels li{color:var(--secondary)}
-.waitly-app.ft-cinematic-flow .ft-liquid-labels li.current{color:var(--text)}
-.waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
- animation:ft-prism-breathe 2.8s ease-in-out infinite;
-}
-@keyframes ft-prism-breathe{0%,100%{transform:scale(.96);opacity:.28}50%{transform:scale(1.27);opacity:.52}}
+/* The rail uses the contextual accent without continuous ornament. */
 /* Home is the spacious welcome canvas, not a gallery or chat imitation. */
 .waitly-app.ft-fluid-home .ft-home{
  padding-top:clamp(36px,9vh,90px);max-width:900px;
@@ -142,7 +137,7 @@
 .waitly-app.ft-fluid-home .ft-home-stats>a:hover{background:var(--hover)}
 .waitly-app.ft-fluid-home .ft-home .ft-business-section-title{padding:8px 11px;background:var(--prism-rail);border-radius:7px}
 .waitly-app.ft-fluid-home .ft-home-hint{display:table;background:var(--prism-rail);padding:7px 10px;border-radius:7px;color:var(--text)}
-@media(max-width:940px){.waitly-app.ft-cinematic-flow .ft-journey{grid-template-columns:126px minmax(0,1fr);gap:20px}.waitly-app.ft-cinematic-flow .ft-liquid-journey{padding:11px 5px}.waitly-app.ft-cinematic-flow .ft-liquid-labels li{gap:3px}}
+@media(max-width:940px){.waitly-app.ft-cinematic-flow .ft-journey{display:block;max-width:760px}.waitly-app.ft-cinematic-flow .ft-liquid-journey{padding:10px 13px;margin-bottom:15px;border-radius:9px}}
 @media(max-width:760px){
  .waitly-app.ft-cinematic-flow .ft-journey{padding:22px 15px 50px;display:block}
  .waitly-app.ft-cinematic-flow .ft-liquid-journey{padding:8px 11px;margin-bottom:13px;border-radius:9px}
@@ -154,13 +149,11 @@
 }
 @media(prefers-reduced-motion:reduce){
  .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before,
- .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after,
- .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
+ .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after{
   animation:none!important;transition:none!important;transform:none;translate:none;
  }
 }
 :root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::before,
-:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after,
-:root[data-ambient-motion="paused"] .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
+:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main>.ft-prism-backdrop::after{
  animation:none!important;transition:none!important;transform:none;translate:none;
 }

@@ -1,33 +1,17 @@
 'use client';
-import {useEffect,useRef,useState,useId} from 'react';
-import {journeyPoints,journeyPath,journeyPose,sceneCompletionKey,journeyBeat} from '../lib/creation-journey.mjs';
+import {useEffect,useRef,useState} from 'react';
+import {journeyRail,sceneCompletionKey,journeyBeat} from '../lib/creation-journey.mjs';
 import {affiliateUrl} from '../lib/affiliate.mjs';
 import Glyph from './glyph.js';
 export function LiquidJourney({steps,stage}){
- const count=steps.length,position=useRef(stage),[travel,setTravel]=useState(stage),[moving,setMoving]=useState(false),id=useId().replace(/:/g,'');
- useEffect(()=>{
-  let raf=0;const media=matchMedia('(prefers-reduced-motion: reduce)'),root=document.documentElement;
-  const stop=()=>{cancelAnimationFrame(raf);position.current=stage;setTravel(stage);setMoving(false)};
-  const paused=()=>media.matches||root.dataset.ambientMotion==='paused';
-  const change=()=>{if(paused())stop()};
-  const observer=new MutationObserver(change);observer.observe(root,{attributes:true,attributeFilter:['data-ambient-motion']});media.addEventListener?.('change',change);
-  const from=position.current,start=performance.now(),duration=Math.min(850,420+Math.abs(stage-from)*65);
-  if(paused()||Math.abs(from-stage)<0.001)stop();else{setMoving(true);const tick=now=>{if(paused()){stop();return}const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t),p=from+(stage-from)*e;position.current=p;setTravel(p);if(t<1)raf=requestAnimationFrame(tick);else setMoving(false)};raf=requestAnimationFrame(tick)}
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();media.removeEventListener?.('change',change)}
- },[stage,count]);
- const pose=journeyPose(count,travel),path=journeyPath(count),points=journeyPoints(count);
- return <aside className="ft-liquid-journey" aria-label={'Step '+(stage+1)+' of '+count+': '+steps[stage]}>
-  <div className="ft-journey-count" aria-live="polite" aria-atomic="true"><span className="ft-scene-number">{String(stage+1).padStart(2,'0')} <small>/ {String(count).padStart(2,'0')}</small></span><span className="ft-scene-current">{steps[stage]}</span></div>
-  <div className="ft-liquid-rail">
-   <svg viewBox="0 0 96 600" preserveAspectRatio="none" aria-hidden="true" className="ft-liquid-map">
-    <defs><radialGradient id={id+'glow'}><stop offset="0" stopColor="currentColor" stopOpacity=".42"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient></defs>
-    <g transform="translate(96 0) rotate(90)">
-     <path d={path} className="ft-liquid-trace" fill="none" strokeWidth="1.7" strokeLinecap="round"/>
-     {points.map((p,i)=><g key={i} className={'ft-liquid-station '+(i===stage?'current':i<stage?'past':'future')}><circle cx={p.x} cy={p.y} r="5.5"/></g>)}
-     <g transform={'translate('+pose.x+' '+pose.y+')'} className={'ft-liquid-light '+(moving?'travelling':'settled')}><circle r="22" fill={'url(#'+id+'glow)'}/><circle className="ft-liquid-halo" r="12"/><circle className="ft-liquid-core" r="7"/></g>
-    </g>
-   </svg>
-   <ol className="ft-liquid-labels">{points.map((p,i)=><li key={i} style={{top:(p.x/600*100)+'%'}} className={i===stage?'current':i<stage?'past':'future'} aria-current={i===stage?'step':undefined}><span>{String(i+1).padStart(2,'0')}</span><span>{steps[i]}</span></li>)}</ol>
+ const count=steps.length,rail=journeyRail(count,stage);
+ // One grid defines the station centers and their labels. The light moves
+ // between the same centers with CSS, independent of workflow state.
+ return <aside className="ft-liquid-journey" aria-label="Creation progress">
+  <div className="ft-journey-count" aria-live="polite" aria-atomic="true"><span className="ft-scene-number">{String(stage+1).padStart(2,'0')} <small>/ {String(count).padStart(2,'0')}</small><span className="sr-only"> steps</span></span><span className="ft-scene-current">{steps[stage]}</span></div>
+  <div className="ft-liquid-rail" style={{'--rail-inset':rail.inset+'%','--rail-position':rail.position+'%'}}>
+   <ol className="ft-liquid-labels">{steps.map((label,i)=><li key={i} className={i===stage?'current':i<stage?'past':'future'} aria-current={i===stage?'step':undefined}><span className="ft-liquid-station" aria-hidden="true"/><span className="ft-stage-index">{String(i+1).padStart(2,'0')}</span><span className="ft-stage-label">{label}{i<stage&&<span className="sr-only"> (completed)</span>}</span></li>)}</ol>
+   <span className="ft-liquid-light" aria-hidden="true"/>
   </div>
  </aside>
 }
@@ -44,7 +28,7 @@ export default function CreationJourney({steps,stage,label,title,description,bac
  return <section className={'workspace ft-journey '+(wide?'ft-journey-wide':'')} data-journey-beat={journeyBeat(stage,steps.length)} aria-busy={busy||undefined}>
  <div className="ft-journey-top"><a className="back" href={backHref}>← Back to workspace</a><span>{label}</span></div>
  <LiquidJourney steps={steps} stage={stage}/>
- <div key={stage} ref={sceneRef} onKeyDown={complete} data-direction={scene.direction} className="ft-journey-scene"><header className="ft-journey-heading"><span className="ft-scene-kicker">STEP {String(stage+1).padStart(2,'0')} / {String(steps.length).padStart(2,'0')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{description&&<p>{description}</p>}</header>
+ <div key={stage} ref={sceneRef} onKeyDown={complete} data-direction={scene.direction} className="ft-journey-scene"><header className="ft-journey-heading"><h1 ref={heading} tabIndex={-1}>{title}</h1>{description&&<p>{description}</p>}</header>
  {error&&<p ref={errorRef} tabIndex={-1} className="error ft-journey-error" role="alert">{error}</p>}<div className="ft-journey-body">{children}</div>{actions&&<footer className="ft-journey-actions">{actions}</footer>}{quickAdvance&&<p className="ft-completion-hint">Finish with Done or Enter. For a text area, use Ctrl / ⌘ + Enter.</p>}</div>
  </section>
 }
