@@ -1,0 +1,32 @@
+name: Private files database QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  files-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: files_ci
+          POSTGRES_USER: files_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: [5432:5432]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGDATABASE: files_ci
+      PGUSER: files_ci
+      PGPASSWORD: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          for f in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/008_tracked_projects.sql db/009_private_files.sql db/032_extended_files.sql tests/sql/extended-files.test.sql; do psql -X -v ON_ERROR_STOP=1 -f "$f"; done

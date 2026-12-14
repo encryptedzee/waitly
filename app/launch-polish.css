@@ -53,3 +53,5 @@
 @media(prefers-reduced-motion:reduce){.wl-progress-orbit,.wl-success-orbit,.wl-success-orbit path{animation:none!important}.wl-success-orbit path{stroke-dashoffset:0}.wl-stage-meter>span{transition:none!important}}
 :root[data-ambient-motion="paused"] .wl-progress-orbit,:root[data-ambient-motion="paused"] .wl-success-orbit,:root[data-ambient-motion="paused"] .wl-success-orbit path{animation:none!important}
 :root[data-ambient-motion="paused"] .wl-success-orbit path{stroke-dashoffset:0}
+
+.wl-upload-thumb{display:block;max-width:100%;width:240px;max-height:180px;object-fit:contain;border-radius:12px;background:var(--raised);border:1px solid var(--line);margin:12px 0}

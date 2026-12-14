@@ -5,7 +5,7 @@ import {put,get} from '@vercel/blob';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {isOutcomeId} from '../../../lib/share-vault.mjs';
 import {validToken,digest} from '../../../lib/outcomes.mjs';
-import {validateFile,filesEnabled,MAX_FILE_BYTES} from '../../../lib/file-policy.mjs';
+import {validateFile,filesEnabled,fileOptions,extendedFilesReady} from '../../../lib/file-policy.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=30;
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 const reply=(data,status=200)=>Response.json(data,{status,headers});
@@ -13,13 +13,14 @@ export async function POST(req){try{
  if(!filesEnabled()||!process.env.DATABASE_URL)return reply({error:'Private file storage is not enabled.'},503);
  const sql=neon(process.env.DATABASE_URL),type=req.headers.get('content-type')||'';await limitRequest(sql,req,'files');
  if(type.startsWith('multipart/form-data')){
-  if(Number(req.headers.get('content-length')||0)>MAX_FILE_BYTES+32768)return reply({error:'File too large.'},413);
+  const extended=await extendedFilesReady(sql),{maxBytes}=fileOptions(extended);
+  if(Number(req.headers.get('content-length')||0)>maxBytes+32768)return reply({error:'File too large.'},413);
   const form=await req.formData(),file=form.get('file'),token=form.get('token'),outcome=form.get('outcomeId'),positionValue=form.get('position');
   if(!validToken(token)||!isOutcomeId(outcome))return reply({error:'Request not found'},404);
-  if(!(file instanceof File)||file.size<1||file.size>MAX_FILE_BYTES)return reply({error:'Choose one file up to 2 MB.'},400);
+  if(!(file instanceof File)||file.size<1||file.size>maxBytes)return reply({error:'Choose one file up to '+(maxBytes/1048576)+' MB.'},400);
   const pos=positionValue===null||positionValue===''?null:Number(positionValue);
   if(pos!==null&&(!Number.isInteger(pos)||pos<1||pos>20))return reply({error:'Invalid milestone'},400);
-  const bytes=Buffer.from(await file.arrayBuffer());let info;try{info=validateFile(file.name,file.type,bytes)}catch(e){return reply({error:e.message},400)}
+  const bytes=Buffer.from(await file.arrayBuffer());let info;try{info=validateFile(file.name,file.type,bytes,{extended})}catch(e){return reply({error:e.message},400)}
   const id=randomUUID(),hash=digest(token);await limitActor(sql,'upload',hash);
   const [reserve]=await sql`SELECT waitly_reserve_file(${id}::uuid,${outcome}::uuid,${hash}::text,${pos}::integer,${info.filename}::text,${info.mediaType}::text,${info.size}::integer) AS ok`;
   if(!reserve?.ok)return reply({error:'Upload not permitted, request closed, or testing quota reached.'},409);
