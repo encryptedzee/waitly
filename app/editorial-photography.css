@@ -1,0 +1,49 @@
+
+/* Phase 2: photograph-led editorial layout. Scroll reveals are opt-in after
+   hydration, never a timed carousel, and never prevent focus/navigation. */
+.fx-real-photo{display:block;position:relative;overflow:hidden;background:var(--raised);border:1px solid var(--fx-border);aspect-ratio:1.65;isolation:isolate}
+.fx-real-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none}
+.fx-photo-hero{min-height:250px;width:100%;height:100%;aspect-ratio:1.25;border-radius:21px;box-shadow:0 16px 38px #39286a19}
+.waitly-app .fx-photographic-hero{display:block;position:relative;min-height:440px;padding:0;isolation:isolate;overflow:hidden;background:var(--raised);border-radius:28px;border:1px solid var(--fx-border);box-shadow:0 20px 48px #39286a20}
+.fx-photographic-hero>.fx-photo-hero{position:absolute;inset:0;height:100%;border:none;border-radius:0;aspect-ratio:auto}
+.fx-photographic-hero:after{content:'';position:absolute;inset:35% 0 0;z-index:1;background:linear-gradient(transparent,#151122c9);pointer-events:none}
+.fx-photo-caption{position:absolute;left:clamp(18px,4vw,34px);right:20px;bottom:28px;color:#fff;z-index:2;display:grid;gap:8px}
+.fx-photo-caption>span{font-size:10px;letter-spacing:.14em;font-weight:800}
+.fx-photo-caption>strong{font-size:clamp(22px,3vw,35px);font-weight:750;letter-spacing:-.045em;line-height:1.15}
+.fx-workspace-hero>.fx-photo-hero{min-height:240px;max-height:310px;aspect-ratio:1.55}
+.fx-featured-grid .fx-real-photo{aspect-ratio:1.65}
+.fx-photo-gallery{display:grid;gap:22px;width:100%;min-width:0;margin:28px 0;align-items:stretch}
+.fx-photo-gallery-landing{grid-template-columns:repeat(6,minmax(0,1fr));gap:28px;margin:38px 0 52px}
+.fx-photo-gallery-landing .fx-gallery-card{grid-column:span 3}
+.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+1),.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+4){grid-column:span 4}
+.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+2),.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+3){grid-column:span 2}
+.fx-photo-gallery-landing .fx-gallery-card:last-child:nth-child(2n+1){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+.fx-gallery-card{min-width:0;display:flex;flex-direction:column;text-align:left;padding:10px;background:var(--fx-paper);color:var(--text);border:1px solid var(--fx-border);border-radius:24px;box-shadow:var(--fx-shadow);text-decoration:none;cursor:pointer;overflow:hidden;transition:opacity .5s ease,transform .55s cubic-bezier(.2,.65,.25,1),box-shadow .22s,border-color .22s}
+.fx-gallery-card:hover{border-color:var(--line-strong);box-shadow:0 20px 42px #30205a18}
+.fx-gallery-card .fx-real-photo{aspect-ratio:1.6;min-height:170px;border-radius:15px;border:0}
+.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+1) .fx-real-photo,.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+4) .fx-real-photo{aspect-ratio:1.85}
+.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+2) .fx-real-photo,.fx-photo-gallery-landing .fx-gallery-card:nth-child(6n+3) .fx-real-photo{aspect-ratio:1.15}
+.fx-gallery-copy{position:relative;padding:20px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:7px;min-width:0}
+.fx-gallery-index{font-size:10px;letter-spacing:.1em;color:var(--secondary);font-weight:700}
+.waitly-app .fx-gallery-copy h3{margin:1px 0 2px;font-size:clamp(21px,2.4vw,31px);letter-spacing:-.045em}
+.fx-gallery-copy p{margin:0 0 4px;font-size:14px;line-height:1.65;color:var(--secondary);overflow-wrap:anywhere}
+.fx-gallery-copy small{color:var(--secondary);font-size:11px}
+.fx-gallery-action{margin-top:auto;padding-top:14px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--fx-violet)}
+.fx-gallery-card[data-reveal-state="waiting"]{opacity:0;transform:translateY(28px)}
+.fx-gallery-card[data-reveal-state="shown"]{opacity:1;transform:none}
+.fx-gallery-card:nth-child(even)[data-reveal-state="shown"]{transition-delay:65ms}
+.fx-gallery-card:focus-visible,.fx-gallery-card:focus-within{opacity:1!important;transform:none!important;transition-delay:0s!important}
+.fx-photo-gallery-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0 25px}
+.fx-photo-gallery-dashboard .fx-gallery-card{padding:8px;border-radius:18px}
+.fx-photo-gallery-dashboard .fx-gallery-card .fx-real-photo{aspect-ratio:1.7;min-height:100px;border-radius:11px}
+.fx-photo-gallery-dashboard .fx-gallery-copy{padding:13px 9px}
+.waitly-app .fx-photo-gallery-dashboard .fx-gallery-copy h3{font-size:17px}
+.fx-photo-gallery-dashboard .fx-gallery-copy p{font-size:12px}
+.fx-photo-gallery-dashboard .fx-gallery-index{display:none}
+.fx-service-tile .fx-real-photo{aspect-ratio:auto}
+.fx-welcome-panel>.fx-real-photo{min-height:220px}
+@media(max-width:900px){.fx-photo-gallery-landing{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fx-photo-gallery-landing .fx-gallery-card:nth-child(n){grid-column:auto;display:flex}.fx-photo-gallery-landing .fx-gallery-card:nth-child(n) .fx-real-photo{aspect-ratio:1.55;min-height:150px}.waitly-app .fx-photographic-hero{min-height:360px}.fx-gallery-copy{padding:14px 12px}}
+@media(max-width:600px){.fx-photo-gallery-landing{grid-template-columns:1fr;margin:22px 0 32px}.fx-photo-gallery-landing .fx-gallery-card:nth-child(n) .fx-real-photo{aspect-ratio:1.6}.waitly-app .fx-photographic-hero{min-height:300px}.fx-workspace-hero>.fx-photo-hero{min-height:190px;max-height:230px;aspect-ratio:1.6}.fx-photo-gallery-dashboard{gap:10px}.fx-photo-gallery-dashboard .fx-gallery-copy h3{font-size:15px!important}.fx-photo-gallery-dashboard .fx-gallery-copy p{font-size:11px}}
+@media(max-width:380px){.fx-photo-gallery-dashboard{grid-template-columns:1fr}.fx-photo-gallery-dashboard .fx-gallery-card .fx-real-photo{aspect-ratio:1.8}}
+@media(prefers-reduced-motion:reduce){.fx-gallery-card[data-reveal-state]{opacity:1;transform:none;transition:none}}
+:root[data-ambient-motion="paused"] .fx-gallery-card[data-reveal-state]{opacity:1;transform:none;transition:none}
