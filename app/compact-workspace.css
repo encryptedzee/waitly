@@ -1,0 +1,66 @@
+/* Single compact workspace shell; keep public shared content independent. */
+.ft-compact-workspace,.ft-compact-workspace .app-main,.ft-business-account,.ft-business-account .app-main{background:var(--canvas);color:var(--text)}
+.waitly-app.ft-compact-workspace .waitly-sidebar:not(.sidebar-closed){background:var(--sidebar);border:0;border-right:1px solid var(--line);box-shadow:none;gap:12px;padding:14px 12px 10px}
+@media(min-width:761px){.waitly-app.ft-compact-workspace.has-sidebar{grid-template-columns:228px minmax(0,1fr)}.waitly-app.ft-compact-workspace.has-sidebar.nav-collapsed{grid-template-columns:0 minmax(0,1fr)}.waitly-app.ft-compact-workspace.has-sidebar .waitly-sidebar:not(.sidebar-closed){margin:0;top:0;height:100dvh;border-radius:0;padding:14px 12px 10px}.waitly-app.ft-compact-workspace.has-sidebar .app-main{padding:0}}
+.waitly-app.ft-compact-workspace .top{border-bottom:1px solid var(--line);background:var(--canvas);box-shadow:none;backdrop-filter:none}
+.waitly-app.ft-compact-workspace .nav{padding:8px 20px;min-height:48px}
+.waitly-app.ft-compact-workspace .side-brand{padding:2px 5px 8px}
+.waitly-app.ft-compact-workspace .side-brand>a{gap:7px;letter-spacing:-.03em}
+.waitly-app.ft-compact-workspace .side-brand strong{font-size:17px;font-weight:700;letter-spacing:-.035em}
+.waitly-app.ft-compact-workspace .side-toggle,.waitly-app.ft-compact-workspace .side-account .tool-button{width:28px;height:28px;border-radius:7px}
+.waitly-app.ft-compact-workspace .side-nav{gap:2px}
+.waitly-app.ft-compact-workspace .side-item{min-height:34px;padding:7px 9px;gap:9px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text);line-height:1.35;box-shadow:none;background:transparent}
+.waitly-app.ft-compact-workspace .side-item.active:not(.side-new),.waitly-app.ft-compact-workspace .side-item:hover{color:var(--text);background:var(--hover);box-shadow:none;font-weight:600}
+.waitly-app.ft-compact-workspace .side-item.side-new{background:var(--hover)!important;color:var(--text)!important;box-shadow:none!important;border:1px solid var(--line);margin:0 0 4px;font-weight:600}
+.ft-compact-workspace .side-item kbd{font-size:10px;white-space:nowrap;font-family:inherit;color:var(--subtle)}
+.ft-compact-workspace .side-item .ft-nav-chevron{flex:none;font-size:12px;color:var(--subtle)}
+.ft-more-menu{border-left:1px solid var(--line);margin-left:18px;padding-left:6px;display:grid;gap:1px}
+.waitly-app.ft-compact-workspace .ft-more-menu .side-item{font-size:12px;min-height:30px;padding:6px}
+.waitly-app.ft-compact-workspace .side-recent{padding:8px 6px;min-height:60px}
+.ft-compact-workspace .side-recent>span{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+.waitly-app.ft-compact-workspace .side-recent>a{padding:7px 5px;font-size:12px;border-radius:6px}
+.waitly-app.ft-compact-workspace .side-recent .side-all{font-size:11px;min-height:28px;padding:5px}
+.waitly-app.ft-compact-workspace .side-plan{border:none;background:transparent}
+.waitly-app.ft-compact-workspace .side-account{padding:9px 3px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.waitly-app.ft-compact-workspace .account-avatar,.ft-workspace-avatar{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--hover);color:var(--text);font-size:12px;font-weight:700;flex:none}
+.ft-compact-workspace .side-account strong{font-size:12px}.ft-compact-workspace .side-account small{font-size:11px}
+.ft-workspace-identity{display:flex;align-items:center;gap:9px;padding:8px 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.ft-workspace-identity>div{min-width:0;flex:1}.ft-workspace-identity strong,.ft-workspace-identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-workspace-identity strong{font-size:12px;font-weight:650}.ft-workspace-identity small{font-size:11px;color:var(--secondary)}
+.ft-search-dialog{width:min(530px,calc(100vw - 32px));max-height:75vh;padding:0;margin:auto;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);box-shadow:0 18px 70px #0003;overflow:auto}
+.ft-search-dialog::backdrop{background:#1118}
+.ft-search-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ft-search-head input{flex:1;width:0;margin:0;border:0;background:transparent;font-size:14px;min-height:40px}
+.ft-search-results{padding:8px 12px 12px;display:grid;gap:2px}.ft-search-results>small{padding:9px 6px 3px;color:var(--secondary);font-size:11px}.ft-search-results .fine{padding:6px;margin:4px 0}
+.waitly-app.ft-compact-workspace .workspace h1,.waitly-app.ft-business-account .ft-onboarding h1{font-size:clamp(23px,2.2vw,29px);line-height:1.28;letter-spacing:-.032em;font-weight:700}
+.waitly-app.ft-compact-workspace .workspace h2{font-size:17px;letter-spacing:-.02em;font-weight:650}
+.waitly-app.ft-compact-workspace .workspace h3{font-size:15px;letter-spacing:-.015em;font-weight:650}
+.waitly-app.ft-compact-workspace .workspace p:not(.plan-price),.waitly-app.ft-compact-workspace .workspace label{font-size:13px;line-height:1.6}
+.waitly-app.ft-compact-workspace .workspace .fine,.waitly-app.ft-compact-workspace .workspace small{font-size:12px}
+.waitly-app.ft-compact-workspace .workspace .button,.ft-onboarding .button{font-size:13px;border-radius:8px}
+.waitly-app.ft-compact-workspace .workspace .panel{border-radius:10px;box-shadow:none}
+.ft-business-main{max-width:960px;padding:34px 30px 60px;margin:auto}
+.ft-business-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}.ft-business-heading h1{margin:4px 0}.ft-business-heading p{margin:3px 0 0}
+.ft-eyebrow{font-size:11px;color:var(--secondary);font-weight:550}
+.ft-business-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.ft-business-stats>div{padding:17px 19px;border-right:1px solid var(--line);display:grid;gap:7px}.ft-business-stats>div:last-child{border-right:0}.ft-business-stats span{font-size:12px;color:var(--secondary)}.ft-business-stats strong{font-size:25px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;font-weight:650}
+.ft-business-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.ft-business-section-title h2{margin:0}.ft-business-section-title a{font-size:12px;color:var(--secondary)}
+.ft-business-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ft-business-tools>a{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none}.ft-business-tools>a:hover{background:var(--hover)}.ft-business-tools>a>div{flex:1;min-width:0}.ft-business-tools strong{font-size:13px;font-weight:650}.ft-business-tools p{margin:4px 0 0;color:var(--secondary);font-size:12px!important}
+.ft-tool-icon{background:var(--hover);border-radius:8px;width:35px;height:35px;display:grid;place-items:center;flex:none}
+.ft-list-surface{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 16px}
+.ft-list-head{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ft-empty{display:grid;justify-items:center;text-align:center;padding:34px 12px;gap:8px;color:var(--secondary)}.ft-empty h2{color:var(--text);margin:5px 0 0}.ft-empty p{margin:0}.ft-empty.compact{padding:20px 12px}.ft-empty .button{margin-top:5px}
+.ft-workspace-loading{min-height:60vh;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--secondary);padding:24px}
+.ft-loading-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);animation:ft-pulse 1.2s ease-in-out infinite}@keyframes ft-pulse{50%{opacity:.25}}
+.ft-onboarding{max-width:470px;margin:clamp(35px,8vh,85px) auto;padding:0 22px 40px;font-size:14px;color:var(--text)}
+.ft-onboarding-head{margin-bottom:24px}.ft-setup-index{color:var(--secondary);font-size:12px;font-weight:600}.ft-onboarding h1{margin:12px 0 8px}.ft-onboarding-head p{color:var(--secondary);font-size:13px;line-height:1.65}
+.ft-setup-track{display:flex;gap:6px;margin-top:22px}.ft-setup-track i{height:3px;flex:1;background:var(--line);border-radius:3px}.ft-setup-track i.done{background:var(--primary)}
+.ft-onboarding fieldset{border:0;min-width:0;padding:0;margin:0}.ft-onboarding label{font-size:13px;font-weight:600;display:block;margin:0 0 18px}
+.ft-onboarding input,.ft-onboarding textarea{font-size:14px;margin-top:8px;border-radius:8px}.ft-field-label{font-size:13px;font-weight:600;margin:0 0 9px}
+.ft-setup-choices{display:grid;gap:8px}.ft-setup-choices button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);text-align:left;padding:12px;cursor:pointer;font:inherit}.ft-setup-choices button.selected{border-color:var(--primary);background:var(--hover)}.ft-setup-choices button div{flex:1;min-width:0}.ft-setup-choices button strong,.ft-setup-choices button small{display:block}.ft-setup-choices button strong{font-size:13px}.ft-setup-choices button small{font-size:12px;color:var(--secondary);margin-top:3px}
+.ft-onboarding-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.ft-onboarding>.fine{margin-top:18px;font-size:12px}
+.ft-business-account:not(.has-sidebar) .brand{font-size:20px}.ft-business-account .wl-business-thumb{width:46px;height:46px;object-fit:contain}
+.waitly-app:not(.has-sidebar) .hero h1{font-size:clamp(34px,4.2vw,56px);letter-spacing:-.045em}.waitly-app:not(.has-sidebar) .hero .lead{font-size:16px;line-height:1.6}
+@media(max-width:760px){.ft-business-main{padding:24px 16px 40px}.ft-business-stats>div{padding:12px 8px}.ft-business-stats span{font-size:11px}.ft-business-stats strong{font-size:21px}.ft-business-tools{grid-template-columns:1fr}.ft-business-heading{align-items:flex-start}.waitly-app.ft-compact-workspace .side-item{min-height:38px}.ft-compact-workspace .side-item kbd{display:none}.ft-onboarding{margin-top:28px}}
+@media(prefers-reduced-motion:reduce){.ft-loading-dot{animation:none}}

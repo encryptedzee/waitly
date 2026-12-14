@@ -1,5 +1,6 @@
 'use client';
 import {catalogKind,mayPublishAffiliate} from '../lib/affiliate.mjs';
+import {mayPublishResearch} from '../lib/plus-policy.mjs';
 import {collectionLimits,imageCount,enforceImageLimit} from '../lib/collection-limits.mjs';
 import {useState,useRef,useEffect} from 'react';
 import {configs,themes,makeStudioDraft,studioPayload,MAX_PRODUCTS,MAX_PRODUCT_PHOTO,NEW_COVER_LENGTH,MAX_MEDIA_LENGTH,blankProduct,saveCatalogItem,pageQuestions,mediaLength} from '../lib/studio.mjs';
@@ -19,7 +20,7 @@ const closingDate=days=>{const d=new Date(Date.now()+days*86400000);return new D
 export default function CollectionStudio({kind,exampleId,seed,onCreate,onCreated,renderShares,access}){
  const imageLimit=collectionLimits(access).images,businessRequired=kind==='affiliate'&&!mayPublishAffiliate(access);
  const research=['survey','feedback','poll'].includes(kind),[started,setStarted]=useState(Boolean(exampleId||seed));
- const plusRequired=['survey','feedback','poll'].includes(kind)&&!(access?.plan==='plus'&&access?.subscriptionStatus==='active');
+ const plusRequired=['survey','feedback','poll'].includes(kind)&&!mayPublishResearch(access);
  const c=configs[kind],[d,setD]=useState(()=>{const draft=makeStudioDraft(kind,exampleId,seed);return {...draft,deadline:draft.deadline||closingDate(14)}}),[productEdit,setProductEdit]=useState(null),[reviewed,setReviewed]=useState(false),[busy,setBusy]=useState(false),[processing,setProcessing]=useState(false),[batchProgress,setBatchProgress]=useState(null),[error,setError]=useState(''),[result,setResult]=useState(null),[mobilePreview,setMobilePreview]=useState(false),[stage,setStage]=useState(0),[previewDevice,setPreviewDevice]=useState('desktop'),[previewTab,setPreviewTab]=useState('page');const picker=useRef(null),socialPicker=useRef(null),productPicker=useRef(null),batchPicker=useRef(null),lock=useRef(false),alive=useRef(true),imageSeq=useRef(0);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  const advance=()=>{setError('');try{if(stage===0){if(!d.title.trim()||!d.description.trim())throw Error('Add a title and a short introduction.');if(catalogKind(kind)&&!d.items.length)throw Error('Save at least one product.');if(productEdit)throw Error('Save or cancel the current product first.')}if(stage===1)validateSurvey({questions:pageQuestions(kind,d),target:d.target},[]);if(stage===0||stage===2||stage===3)enforceImageLimit(d,access);if(stage===2||stage===3)studioPayload(kind,d);setReviewed(false);setMobilePreview(false);setPreviewTab('page');setStage(stage+1);document.getElementById('studio-flow-heading')?.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){setError(e.message)}};
