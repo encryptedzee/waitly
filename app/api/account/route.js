@@ -1,3 +1,4 @@
+import {polarReleased} from '../../../lib/polar-plus.mjs';
 import {neon} from '@neondatabase/serverless';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
@@ -16,6 +17,6 @@ export async function POST(req){try{
  if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).length!==1||b.action!=='access')return reply({error:'Only account access reads are supported.'},400);
  const {uid}=await requireCreator(req);const sql=neon(process.env.DATABASE_URL);
  await limitRequest(sql,req,'account');await limitActor(sql,'account_owner',uid);
- const access=await readAccountAccess(sql,uid);const researchUsage=await readCommercialUsage(sql,uid);let assistantModelAvailable=false;if(mayUseAssistant(access)&&assistantModelExecutionReleased&&aiConfigured()){const usage=await assistantUsage(sql,uid);assistantModelAvailable=usage?.enabled===true&&usage?.allowance!==null}let billingHistory=null;try{billingHistory=await readBillingHistory(sql,uid)}catch{}return reply({access:{...access,researchUsage,assistantModelAvailable,billingHistory}});
+ const access=await readAccountAccess(sql,uid);const researchUsage=await readCommercialUsage(sql,uid);let assistantModelAvailable=false;if(mayUseAssistant(access)&&assistantModelExecutionReleased&&aiConfigured()){const usage=await assistantUsage(sql,uid);assistantModelAvailable=usage?.enabled===true&&usage?.allowance!==null}let billingHistory=null;try{billingHistory=await readBillingHistory(sql,uid)}catch{}return reply({access:{...access,polarCheckoutAvailable:polarReleased(),researchUsage,assistantModelAvailable,billingHistory}});
  }catch(e){if([401,403,429,503].includes(e?.status))return reply({error:e.message},e.status,e.status===429?{'Retry-After':String(e.retryAfter||60)}:{});console.error('Account access unavailable:',e?.code||'unknown');return reply({error:'Account access unavailable. Paid features remain locked.'},503)}
 }
