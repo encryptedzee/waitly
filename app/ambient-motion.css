@@ -1,8 +1,7 @@
 /* Waitly ambient gradient: continuous color across the viewport, no visible
    shapes, contours, shadows or rotating objects. Only a tiny, slow color drift. */
 :root{--wl-gradient-a:#f8f6fc;--wl-gradient-b:#eee9fa;--wl-gradient-c:#edf0fb;--wl-gradient-d:#eef6f5;--wl-gradient-e:#f5eff9}
-:root[data-theme="dark"]{--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--wl-gradient-a:#191528;--wl-gradient-b:#201a32;--wl-gradient-c:#1d2238;--wl-gradient-d:#1b2a33;--wl-gradient-e:#231c35}}
+:root[data-theme="dark"]{--wl-gradient-a:#151618;--wl-gradient-b:#1b1d20;--wl-gradient-c:#202225;--wl-gradient-d:#1c2021;--wl-gradient-e:#1c1d20}
 body{isolation:isolate;background:var(--canvas)}
 .wl-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;contain:strict;background:linear-gradient(122deg,var(--wl-gradient-a) 0%,var(--wl-gradient-b) 28%,var(--wl-gradient-c) 56%,var(--wl-gradient-d) 82%,var(--wl-gradient-a) 100%)}
 /* Full-bleed secondary gradient, never a colored shape. The oversized layer

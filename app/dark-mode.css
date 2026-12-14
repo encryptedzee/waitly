@@ -1,0 +1,14 @@
+/* Only the application shell changes; published visual templates retain their own palette. */
+:root[data-theme="dark"] body{background:var(--canvas)}
+:root[data-theme="dark"] .waitly-app .button:not(.secondary):not(.visual-page *),:root[data-theme="dark"] .waitly-app .side-new{background:var(--primary)!important;color:var(--on-primary)!important;border-color:var(--primary)!important;box-shadow:none}
+:root[data-theme="dark"] .waitly-app .button:not(.secondary):not(.visual-page *):not(:disabled):hover,:root[data-theme="dark"] .waitly-app .side-new:hover{background:var(--primary-hover)!important;box-shadow:none}
+:root[data-theme="dark"] .waitly-app .hero-art,:root[data-theme="dark"] .waitly-app .auth-intro,:root[data-theme="dark"] .waitly-app .hub-hero,:root[data-theme="dark"] .waitly-app .opening-splash{background:linear-gradient(145deg,var(--hub-hero-a),var(--hub-hero-b));color:var(--text);border-color:var(--line);box-shadow:var(--wl-shadow)}
+:root[data-theme="dark"] .waitly-app .opening-splash p{color:var(--secondary)}
+:root[data-theme="dark"] .waitly-app .loading-dots i{background:var(--hub-accent)}
+:root[data-theme="dark"] .waitly-app .wl-hero-preview{box-shadow:var(--wl-shadow)}
+:root[data-theme="dark"] .waitly-app .capability-card:nth-child(4n+1) .capability-icon,:root[data-theme="dark"] .waitly-app .manual-tile:nth-child(4n+1) .manual-icon{background:var(--blue-soft);color:var(--info-text)}
+:root[data-theme="dark"] .waitly-app .capability-card:nth-child(4n+2) .capability-icon,:root[data-theme="dark"] .waitly-app .manual-tile:nth-child(4n+2) .manual-icon{background:var(--violet-soft);color:var(--violet)}
+:root[data-theme="dark"] .waitly-app .capability-card:nth-child(4n+3) .capability-icon,:root[data-theme="dark"] .waitly-app .manual-tile:nth-child(4n+3) .manual-icon{background:var(--amber-soft);color:var(--amber)}
+:root[data-theme="dark"] .waitly-app .capability-card:nth-child(4n+4) .capability-icon,:root[data-theme="dark"] .waitly-app .manual-tile:nth-child(4n+4) .manual-icon{background:var(--teal-soft);color:var(--teal)}
+:root[data-theme="dark"] .waitly-app .solutions-track .solution-slide{background:linear-gradient(145deg,var(--solution-tint),transparent 65%),var(--surface)}
+:root[data-theme="dark"] .solutions-controls button{background:var(--raised);border-color:var(--line);color:var(--text)}
