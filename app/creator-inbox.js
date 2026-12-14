@@ -11,7 +11,7 @@ export default function CreatorInbox({user}){
  const seq=useRef(0);
  async function load(action='list',id){
   const n=++seq.current;setBusy(true);setError('');
-  try{if(action!=='list')await request(user,{action,id});const result=await request(user,{action:'list'});if(seq.current===n)setData(result)}
+  try{if(action!=='list')await request(user,{action,id});const result=await request(user,{action:'list'});if(seq.current===n){setData(result);window.dispatchEvent(new CustomEvent('fultrail-inbox-count',{detail:{uid:user.uid,unread:result.unread}}))}}
   catch(e){if(seq.current===n)setError(e.message)}finally{if(seq.current===n)setBusy(false)}
  }
  useEffect(()=>{load();return()=>{seq.current++}},[user.uid]);

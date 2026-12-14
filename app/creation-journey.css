@@ -1,0 +1,41 @@
+/* A quiet, theme-aware creation journey. Motion never changes saved workflow state. */
+.waitly-app .ft-journey{max-width:610px;margin:0 auto;padding:25px 22px 56px;background:transparent;--journey-accent:var(--primary);--journey-water:var(--secondary)}
+.waitly-app .ft-journey.ft-journey-wide{max-width:900px}
+.ft-business-main>.ft-journey{padding-top:0}
+.ft-journey-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--secondary);font-size:12px;margin-bottom:18px}.ft-journey-top .back{margin:0;font-size:12px}
+.ft-liquid-journey{max-width:540px;margin:0 auto 22px}
+.ft-journey-count{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--secondary);font-weight:500}
+.ft-liquid-map{display:block;width:100%;height:auto;overflow:visible;color:var(--journey-water)}
+.ft-liquid-water{opacity:.68}.ft-liquid-current{stroke:currentColor;opacity:.18;stroke-linecap:round}
+.ft-liquid-station circle{fill:var(--surface);stroke:var(--secondary);stroke-opacity:.35;stroke-width:1.5}
+.ft-liquid-station text{font:600 12px system-ui,sans-serif;fill:var(--subtle)}
+.ft-liquid-station.past circle{fill:var(--secondary);stroke:var(--secondary);opacity:.55}.ft-liquid-station.current circle{stroke:var(--journey-accent);stroke-opacity:1}.ft-liquid-station.current text{fill:var(--text);font-weight:750}
+.ft-liquid-swimmer{color:var(--journey-accent)}.ft-liquid-body{fill:currentColor}.ft-liquid-tail{fill:currentColor;opacity:.45}.ft-liquid-shine{stroke:var(--on-primary);opacity:.8}
+.ft-liquid-ripple{stroke:currentColor;stroke-width:1.2;fill:none;opacity:.16;transform-origin:center}
+.ft-liquid-swimmer.swimming .ft-liquid-tail{animation:ft-tail 180ms ease-in-out infinite alternate;transform-origin:-6px 0}
+.ft-liquid-swimmer.docked .ft-liquid-ripple{animation:ft-ripple 600ms ease-out 1}
+@keyframes ft-tail{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}@keyframes ft-ripple{from{transform:scale(.65);opacity:.55}to{transform:scale(1.25);opacity:.12}}
+.ft-journey-scene{animation:ft-scene-in 260ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes ft-scene-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.ft-journey-heading{margin:0 0 23px;text-align:left}.waitly-app.ft-compact-workspace .ft-journey-heading h1{font-size:clamp(23px,3vw,28px);font-weight:700;line-height:1.25;letter-spacing:-.035em;margin:0 0 8px;outline:none}.ft-journey-heading p{color:var(--secondary);margin:0;line-height:1.6}
+.ft-journey-body{min-width:0}.ft-journey-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:13px}
+.ft-journey-fields>label:not(.relay-check),.ft-product-journey label,.ft-focused-questions label{display:block;font-size:13px;font-weight:600;margin:0 0 12px}
+.ft-journey-fields input:not([type=checkbox]):not([type=radio]):not([type=file]),.ft-journey-fields textarea,.ft-journey-fields select{font-size:14px;line-height:1.5;border-radius:8px;margin-top:7px;min-height:42px;background:var(--surface);border-color:var(--line)}
+.ft-journey-fields textarea{resize:vertical}.ft-journey-fields .studio-main-fields{min-width:0;border:0;padding:0;margin:0}.ft-journey-fields .studio-optional{margin-top:12px;box-shadow:none;border-radius:8px}.ft-journey-details{padding:0;border:0;margin:0}
+.waitly-app .ft-journey-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--line);background:transparent;width:100%;max-width:none}.ft-journey-actions .button{min-height:40px;padding:10px 16px;font-size:13px;border-radius:8px}
+.ft-product-journey,.ft-review-summary{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:15px;margin:8px 0}
+.ft-product-journey>.split{margin-bottom:14px}.ft-product-scene{animation:ft-scene-in 230ms ease-out both}.ft-product-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ft-product-photo{max-width:100%;max-height:200px;object-fit:contain;border-radius:8px;display:block;margin-bottom:10px}
+.ft-question-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}.ft-question-nav button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:7px;width:33px;height:33px;font-size:12px;cursor:pointer}.ft-question-nav button[aria-pressed=true]{background:var(--hover);border-color:var(--primary);font-weight:700}
+.ft-review-summary>strong{font-size:15px}.ft-review-summary p{margin:9px 0;color:var(--secondary)}.ft-review-text{white-space:pre-wrap;overflow-wrap:anywhere}.ft-review-summary ul{font-size:13px;padding-left:20px}
+.ft-image-count{display:flex;justify-content:space-between;gap:10px;color:var(--secondary);font-size:12px}
+.ft-journey .studio-final-preview{position:static;max-width:100%;box-shadow:none;border-radius:10px;min-width:0}
+.ft-journey-success{display:grid;justify-items:stretch;gap:15px}.ft-journey-success>strong{font-size:15px;text-align:center}.ft-journey-check{margin:auto;display:grid;place-items:center;width:56px;height:56px;background:var(--hover);color:var(--text);border:1px solid var(--line);border-radius:50%;animation:ft-check-in 340ms ease-out both}
+@keyframes ft-check-in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.ft-journey-success .channel-grid>*{animation:ft-scene-in 240ms ease-out both}.ft-journey-success .channel-grid>:nth-child(2){animation-delay:45ms}.ft-journey-success .channel-grid>:nth-child(3){animation-delay:90ms}.ft-journey-success .channel-grid>:nth-child(4){animation-delay:135ms}.ft-journey-success .channel-grid>:nth-child(5){animation-delay:180ms}
+.ft-compact-workspace .ft-unread{flex:none;font-size:10px;background:var(--hover);color:var(--text);font-weight:700;min-width:19px;text-align:center;padding:2px 5px;border-radius:6px}.ft-account-chevron{flex:none;color:var(--secondary);font-size:18px}
+.ft-account-popover{position:fixed;z-index:40;left:236px;bottom:12px;width:195px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 25px #0002}.ft-account-popover .side-item{width:100%}
+.waitly-app.ft-compact-workspace .side-item.active:not(.side-new){background:var(--hover);font-weight:550;box-shadow:inset 2px 0 var(--line-strong)}
+@media(max-width:760px){.waitly-app .ft-journey{padding:20px 16px 40px}.ft-journey-heading{margin-bottom:17px}.ft-journey-actions .button{min-width:95px}.ft-account-popover{position:absolute;left:12px;bottom:58px;width:calc(100% - 24px)}.ft-journey-count{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ft-journey-scene,.ft-product-scene,.ft-journey-check,.ft-liquid-tail,.ft-liquid-ripple,.ft-journey-success .channel-grid>*{animation:none!important;transition:none!important}}
+[data-ambient-motion="paused"] .ft-journey-scene,[data-ambient-motion="paused"] .ft-product-scene,[data-ambient-motion="paused"] .ft-journey-check,[data-ambient-motion="paused"] .ft-liquid-tail,[data-ambient-motion="paused"] .ft-liquid-ripple,[data-ambient-motion="paused"] .ft-journey-success .channel-grid>*{animation:none!important;transition:none!important}

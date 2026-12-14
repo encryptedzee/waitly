@@ -10,9 +10,10 @@ export async function POST(req){
   if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({error:'JSON required'},415);
   const raw=await req.text();if(raw.length>2048)return reply({error:'Request too large'},413);
   let body;try{body=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
-  if(!body||typeof body!=='object'||Array.isArray(body)||!['list','read','read_all'].includes(body.action))return reply({error:'Invalid request'},400);
+  if(!body||typeof body!=='object'||Array.isArray(body)||!['list','count','read','read_all'].includes(body.action))return reply({error:'Invalid request'},400);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'notices');const creator=await requireCreator(req);await limitActor(sql,'notices_owner',creator.uid);
+  if(body.action==='count'){const rows=await sql`SELECT count(*)::integer AS unread FROM waitly_visible_notices WHERE owner_uid=${creator.uid} AND read_at IS NULL`;return reply({unread:rows[0]?.unread||0})}
   if(body.action==='read'){
    if(!isOutcomeId(body.id))return reply({error:'Notification not found'},404);
    const changed=await sql`UPDATE waitly_notices n SET read_at=coalesce(n.read_at,now()) FROM waitly_outcomes o WHERE n.id=${body.id}::uuid AND o.id=n.outcome_id AND o.owner_uid=${creator.uid} RETURNING n.id`;
