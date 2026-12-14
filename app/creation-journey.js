@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,useId} from 'react';
-import {journeyPoints,journeyPath,journeyPose,sceneCompletionKey} from '../lib/creation-journey.mjs';
+import {journeyPoints,journeyPath,journeyPose,sceneCompletionKey,journeyBeat} from '../lib/creation-journey.mjs';
 import {affiliateUrl} from '../lib/affiliate.mjs';
 import Glyph from './glyph.js';
 export function LiquidJourney({steps,stage}){
@@ -40,7 +40,7 @@ export default function CreationJourney({steps,stage,label,title,description,bac
   if(!sceneCompletionKey({key:e.key,tag:e.target.tagName,type:e.target.type,ctrl:e.ctrlKey,meta:e.metaKey,shift:e.shiftKey,alt:e.altKey,repeat:e.repeat,composing:e.nativeEvent?.isComposing||e.keyCode===229}))return;
   const next=sceneRef.current?.querySelector('[data-journey-next]');if(!next||next.disabled)return;e.preventDefault();next.click()
  }
- return <section className={'workspace ft-journey '+(wide?'ft-journey-wide':'')} aria-busy={busy||undefined}>
+ return <section className={'workspace ft-journey '+(wide?'ft-journey-wide':'')} data-journey-beat={journeyBeat(stage,steps.length)} aria-busy={busy||undefined}>
  <div className="ft-journey-top"><a className="back" href={backHref}>← Back to workspace</a><span>{label}</span></div>
  <LiquidJourney steps={steps} stage={stage}/>
  <div key={stage} ref={sceneRef} onKeyDown={complete} data-direction={scene.direction} className="ft-journey-scene"><header className="ft-journey-heading"><span className="ft-scene-kicker">STEP {String(stage+1).padStart(2,'0')} / {String(steps.length).padStart(2,'0')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{description&&<p>{description}</p>}</header>

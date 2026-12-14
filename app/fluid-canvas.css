@@ -1,0 +1,155 @@
+/* FULTRAIL / PRISM
+   Full-canvas fields, not gradient cards. Context supplies the palette;
+   the scene supplies the composition. No image requests or canvas renderer. */
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main{
+ --prism-base:#e9e0fa;
+ --prism-ink:#7863cc;
+ --prism-second:#b7a4f1;
+ --prism-third:#7fc6bd;
+ --prism-warm:#edb9a0;
+ --prism-center:rgba(252,249,255,.94);
+ --prism-surface:rgba(255,255,255,.95);
+ --prism-edge:rgba(255,255,255,.68);
+ --prism-rail:rgba(251,249,255,.87);
+ --prism-focus:#5b439a;
+ --prism-shift-x:0%;--prism-shift-y:0%;
+}
+.waitly-app.ft-cinematic-flow [data-experience-tone="research"]{
+ --prism-base:#e1eafb;--prism-ink:#6e83cf;--prism-second:#ac98e8;--prism-third:#78c2c9;--prism-warm:#e9d2ed;--prism-center:rgba(248,250,255,.94);--prism-focus:#485caa;
+}
+.waitly-app.ft-cinematic-flow [data-experience-tone="commerce"]{
+ --prism-base:#f6e5d8;--prism-ink:#9979ba;--prism-second:#e8af84;--prism-third:#75b3a0;--prism-warm:#dca3b6;--prism-center:rgba(255,250,243,.94);--prism-focus:#805967;
+}
+.waitly-app.ft-cinematic-flow [data-experience-tone="documents"]{
+ --prism-base:#dceeed;--prism-ink:#779bbf;--prism-second:#80bdb1;--prism-third:#a2bfed;--prism-warm:#ddcca3;--prism-center:rgba(248,253,252,.95);--prism-focus:#3c7a76;
+}
+.waitly-app.ft-cinematic-flow [data-experience-tone="people"]{
+ --prism-base:#f1e4f2;--prism-ink:#a180c7;--prism-second:#dba0b6;--prism-third:#8fbacc;--prism-warm:#f0bc9e;--prism-center:rgba(255,249,252,.94);--prism-focus:#80568f;
+}
+:root[data-theme="dark"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main{
+ --prism-base:#1d1834;--prism-ink:#6648b7;--prism-second:#9a61bd;--prism-third:#257e86;--prism-warm:#bd795d;
+ --prism-center:rgba(21,20,32,.94);--prism-surface:rgba(29,28,38,.96);--prism-edge:rgba(221,211,246,.15);--prism-rail:rgba(25,24,34,.90);--prism-focus:#c9b3f9;
+}
+:root[data-theme="dark"] .waitly-app.ft-cinematic-flow [data-experience-tone="research"]{
+ --prism-base:#18233d;--prism-ink:#405eae;--prism-second:#8363c4;--prism-third:#288f95;--prism-warm:#a378ad;--prism-center:rgba(20,26,40,.95);--prism-focus:#b9c7ff;
+}
+:root[data-theme="dark"] .waitly-app.ft-cinematic-flow [data-experience-tone="commerce"]{
+ --prism-base:#30243a;--prism-ink:#8052a0;--prism-second:#b5744e;--prism-third:#307f72;--prism-warm:#bb778c;--prism-center:rgba(30,24,31,.95);--prism-focus:#e3b6a5;
+}
+:root[data-theme="dark"] .waitly-app.ft-cinematic-flow [data-experience-tone="documents"]{
+ --prism-base:#162a32;--prism-ink:#41668f;--prism-second:#318775;--prism-third:#6388c5;--prism-warm:#a28f5b;--prism-center:rgba(19,29,34,.95);--prism-focus:#9fd9cb;
+}
+:root[data-theme="dark"] .waitly-app.ft-cinematic-flow [data-experience-tone="people"]{
+ --prism-base:#2b2138;--prism-ink:#8254ae;--prism-second:#ac607b;--prism-third:#43869d;--prism-warm:#b98468;--prism-center:rgba(28,23,35,.95);--prism-focus:#e0b8e8;
+}
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main{
+ position:relative;isolation:isolate;min-height:calc(100dvh - 52px);overflow:clip;
+ background:var(--prism-base);
+ /* A calm central light field surrounds the controls, with visible color at
+    the edges of the workspace. Color never affects the sidebar or guest links. */
+}
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+}
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before{
+ inset:-14%;background:
+ radial-gradient(ellipse at 75% 8%,var(--prism-ink) 0%,transparent 48%),
+ radial-gradient(ellipse at 3% 42%,var(--prism-second) 0%,transparent 54%),
+ radial-gradient(ellipse at 86% 91%,var(--prism-third) 0%,transparent 49%),
+ radial-gradient(ellipse at 16% 99%,var(--prism-warm) 0%,transparent 55%),
+ var(--prism-base);
+ transform:translate3d(var(--prism-shift-x),var(--prism-shift-y),0);
+ transition:transform 720ms cubic-bezier(.22,1,.36,1);
+}
+.waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after{
+ inset:-14%;background:
+ radial-gradient(ellipse at 49% 38%,var(--prism-center) 0%,var(--prism-center) 13%,transparent 65%),
+ radial-gradient(ellipse at 87% 38%,var(--prism-second) 0%,transparent 45%),
+ radial-gradient(ellipse at 24% 96%,var(--prism-warm) 0%,transparent 47%);
+ opacity:.86;transform:translate3d(0,0,0) scale(1.02);
+ animation:ft-prism-current 22s ease-in-out infinite alternate;
+ translate:var(--prism-shift-x) var(--prism-shift-y);
+ transition:translate 720ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes ft-prism-current{
+ from{transform:translate3d(-2%,-3%,0) scale(1.03)}
+ to{transform:translate3d(3%,2%,0) scale(1.09)}
+}
+/* Ignore the hidden Business view kept mounted to retain its draft. */
+.waitly-app.ft-cinematic-flow .app-main>main:has(.ft-journey[data-journey-beat="focus"]:not([hidden] *)){--prism-shift-x:-3%;--prism-shift-y:4%}
+.waitly-app.ft-cinematic-flow .app-main>main:has(.ft-journey[data-journey-beat="explore"]:not([hidden] *)){--prism-shift-x:4%;--prism-shift-y:-3%}
+.waitly-app.ft-cinematic-flow .app-main>main:has(.ft-journey[data-journey-beat="resolve"]:not([hidden] *)){--prism-shift-x:-2%;--prism-shift-y:-5%}
+/* Stable, compact reading surfaces. Forms are not placed directly on a
+   saturated moving gradient; the broad surrounding atmosphere remains visible. */
+.waitly-app.ft-cinematic-flow .ft-journey{
+ --journey-accent:var(--prism-focus);
+ padding-top:clamp(26px,6vh,72px);
+ padding-bottom:clamp(50px,10vh,120px);
+ grid-template-columns:154px minmax(0,1fr);
+}
+.waitly-app.ft-cinematic-flow .ft-journey-top{
+ margin-bottom:20px;
+}
+.waitly-app.ft-cinematic-flow .ft-journey-top>a,
+.waitly-app.ft-cinematic-flow .ft-journey-top>span{
+ background:var(--prism-rail);color:var(--text);border-radius:7px;padding:6px 9px;font-size:12px;
+}
+.waitly-app.ft-cinematic-flow .ft-liquid-journey{
+ background:var(--prism-rail);border:1px solid var(--prism-edge);border-radius:12px;
+ padding:13px 9px 9px;
+}
+.waitly-app.ft-cinematic-flow .ft-journey-scene{
+ background:var(--prism-surface);border:1px solid var(--prism-edge);border-radius:17px;
+ padding:clamp(20px,3.3vw,36px);box-shadow:0 18px 60px rgba(30,20,65,.12);
+}
+.waitly-app.ft-cinematic-flow .ft-journey-heading h1{
+ font-size:clamp(23px,2.5vw,29px);line-height:1.25;font-weight:700;letter-spacing:-.035em;
+}
+.waitly-app.ft-cinematic-flow .ft-journey-heading p{font-size:13px}
+.waitly-app.ft-cinematic-flow .ft-scene-kicker{color:var(--prism-focus)}
+.waitly-app.ft-cinematic-flow .ft-journey-actions{margin-top:22px}
+.waitly-app.ft-cinematic-flow .ft-journey-body .panel{box-shadow:none}
+.waitly-app.ft-cinematic-flow .ft-liquid-labels li{color:var(--secondary)}
+.waitly-app.ft-cinematic-flow .ft-liquid-labels li.current{color:var(--text)}
+.waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
+ animation:ft-prism-breathe 2.8s ease-in-out infinite;
+}
+@keyframes ft-prism-breathe{0%,100%{transform:scale(.96);opacity:.28}50%{transform:scale(1.27);opacity:.52}}
+/* Home is the spacious welcome canvas, not a gallery or chat imitation. */
+.waitly-app.ft-fluid-home .ft-home{
+ padding-top:clamp(36px,9vh,90px);max-width:900px;
+}
+.waitly-app.ft-fluid-home .ft-business-main>.ft-home{padding:clamp(20px,4vh,36px) 0 0}
+.waitly-app.ft-fluid-home .ft-home-head{
+ align-items:center;margin-bottom:25px;gap:18px;
+ padding:16px 18px;background:var(--prism-rail);border:1px solid var(--prism-edge);border-radius:11px;
+}
+.waitly-app.ft-fluid-home .ft-home-head h1{font-size:clamp(24px,2.7vw,30px)}
+.waitly-app.ft-fluid-home .ft-home-stats,.waitly-app.ft-fluid-home .ft-list-surface{background:var(--prism-surface)}
+.waitly-app.ft-fluid-home .ft-home-stats>a{background:transparent}
+.waitly-app.ft-fluid-home .ft-home-stats>a:hover{background:var(--hover)}
+.waitly-app.ft-fluid-home .ft-home .ft-business-section-title{padding:8px 11px;background:var(--prism-rail);border-radius:7px}
+.waitly-app.ft-fluid-home .ft-home-hint{display:table;background:var(--prism-rail);padding:7px 10px;border-radius:7px;color:var(--text)}
+@media(max-width:940px){.waitly-app.ft-cinematic-flow .ft-journey{grid-template-columns:126px minmax(0,1fr);gap:20px}.waitly-app.ft-cinematic-flow .ft-liquid-journey{padding:11px 5px}.waitly-app.ft-cinematic-flow .ft-liquid-labels li{gap:3px}}
+@media(max-width:760px){
+ .waitly-app.ft-cinematic-flow .ft-journey{padding:22px 15px 50px;display:block}
+ .waitly-app.ft-cinematic-flow .ft-liquid-journey{padding:8px 11px;margin-bottom:13px;border-radius:9px}
+ .waitly-app.ft-cinematic-flow .ft-journey-count{border:0;padding:0}
+ .waitly-app.ft-cinematic-flow .ft-journey-scene{padding:19px 16px;border-radius:13px}
+ .waitly-app.ft-fluid-home .ft-home{padding:32px 15px 48px}
+ .waitly-app.ft-fluid-home .ft-home-head{padding:12px;gap:8px;align-items:flex-start}
+ .waitly-app.ft-fluid-home .ft-home-head .button{white-space:nowrap;font-size:12px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
+ .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after,
+ .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
+  animation:none!important;transition:none!important;transform:none;translate:none;
+ }
+}
+:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::before,
+:root[data-ambient-motion="paused"] .waitly-app:is(.ft-fluid-home,.ft-cinematic-flow) .app-main>main::after,
+:root[data-ambient-motion="paused"] .waitly-app.ft-cinematic-flow .ft-liquid-light.settled .ft-liquid-halo{
+ animation:none!important;transition:none!important;transform:none;translate:none;
+}
