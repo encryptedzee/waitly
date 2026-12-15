@@ -43,4 +43,4 @@ function ProWorkspaceExample(){const [mode,setMode]=useState('try');return <div 
 export function PaidWorkspacePreview({plan,section}){
  return <section className="workspace paid-workspace-preview"><div className="preview-mode-banner"><div><strong>{plan==='pro'?'Pro':'Business'} workspace preview</strong><p>Explore a sample experience. Your current subscription and access do not change.</p></div><a href="#plans" className="button secondary small">Back to plans</a></div>{plan==='pro'?<ProWorkspaceExample key="pro"/>:<BusinessPreview key="business" section={section}/>}</section>
 }
-export function AccountWorkspace({access,accessError,counts,activityLoading,activityError,history}){return <ManualHome history={history} access={access} counts={counts} activityLoading={activityLoading} activityError={activityError||accessError}/>}
+export function AccountWorkspace({access,accessError,counts,activityLoading,activityError,history,onCreateRequest}){return <ManualHome history={history} access={access} onCreateRequest={onCreateRequest} counts={counts} activityLoading={activityLoading} activityError={activityError||accessError}/>}
