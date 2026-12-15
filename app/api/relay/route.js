@@ -1,13 +1,13 @@
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
-import {requireSameOrigin} from '../../../lib/auth-policy.mjs';
+import {requireApplicationOrigin} from '../../../lib/auth-policy.mjs';
 import {digest,validToken} from '../../../lib/outcomes.mjs';
 import {validResponseKey} from '../../../lib/surveys.mjs';
 import {validRelayCode} from '../../../lib/relay.mjs';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 const reply=(body,status=200,headers={})=>Response.json(body,{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer',...headers}});
 export async function POST(req){
- try{requireSameOrigin(req,process.env.WAITLY_PREVIEW_ORIGIN);if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({error:'JSON required'},415);
+ try{requireApplicationOrigin(req);if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({error:'JSON required'},415);
  const raw=await req.text();if(raw.length>2048)return reply({error:'Request too large'},413);let b;try{b=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
  if(!b||!['visit','share','pass','reset'].includes(b.action)||!validToken(b.token)||!validResponseKey(b.key)||(b.source!=null&&!validRelayCode(b.source)))return reply({error:'Invalid Relay request'},400);
  if(!process.env.DATABASE_URL)return reply({error:'Relay unavailable'},503);
