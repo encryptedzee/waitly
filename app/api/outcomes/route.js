@@ -35,7 +35,7 @@ export async function POST(req){
   if(raw.length>130000&&b.action!=='create')return reply({error:'Request too large'},413);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
-  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview'].includes(b.action);
+  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content'].includes(b.action);
   const creator=(managed||['create','assistant_publish','list'].includes(b.action))?await requireCreator(req):null;
   if(creator)await limitActor(sql,['create','assistant_publish'].includes(b.action)?'create':'manage',creator.uid);
   let publication=null;
@@ -90,6 +90,16 @@ export async function POST(req){
   if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
   const surveyRows=await sql`SELECT questions,target,relay,outreach_enabled,closed_at,close_reason FROM waitly_surveys WHERE outcome_id=${row.id}`;const surveyConfig=surveyRows[0]||null;
+  if(b.action==='manage_edit_content'){
+   if(!['pending','in_progress'].includes(row.status))return reply({error:'Only active links can be edited.'},409);
+   const title=typeof b.title==='string'?b.title.trim():'',description=typeof b.description==='string'?b.description.trim():null;
+   if(!title||title.length>120||description===null||description.length>2000)return reply({error:'Use a title of 1–120 characters and description of up to 2000 characters.'},400);
+   if(typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt)))return reply({error:'Refresh the link before editing.'},400);
+   // Keep the URL, question identifiers, response history and sharing permissions unchanged.
+   const changed=await sql`WITH updated AS (UPDATE waitly_outcomes SET title=${title},description=${description},updated_at=now() WHERE id=${row.id}::uuid AND owner_uid=${creator.uid} AND status IN ('pending','in_progress') AND updated_at=${b.updatedAt}::timestamptz RETURNING id,status,updated_at), logged AS (INSERT INTO waitly_events(outcome_id,actor,status,note) SELECT id,'owner',status,'Link content updated by creator' FROM updated RETURNING id) SELECT updated.updated_at FROM updated,logged`;
+   if(!changed.length)return reply({error:'The link changed elsewhere. Refresh and try again.'},409);
+   return reply({ok:true,updatedAt:changed[0].updated_at});
+  }
   if(b.action==='manage_public_preview'){
    if(typeof b.enabled!=='boolean'||b.enabled&&b.confirmed!==true)return reply({error:'Confirm the public sharing choice.'},400);
    const [visual]=await sql`SELECT p.presentation,o.guest_hash FROM waitly_presentations p JOIN waitly_outcomes o ON o.id=p.outcome_id WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid}`;
