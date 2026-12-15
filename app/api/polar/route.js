@@ -15,5 +15,5 @@ export async function POST(req){try{
  if(b.action==='preflight'){const checks=await polarPreflight(cfg,identity.uid);return reply({...checks,mode,checkoutEnabled:polarAllowedFor(identity.uid,process.env,plan),publicCheckoutEnabled:polarReleased(process.env,plan)})}
  if(!polarAllowedFor(identity.uid,process.env,plan))return reply({error:'Checkout is awaiting release verification.'},503);
  await limitActor(sql,'polar_checkout_owner',identity.uid);
- return reply({mode,url:await startPolarCheckout(cfg,identity)});
+ return reply({mode,url:await startPolarCheckout({...cfg,origin:identity.origin},identity)});
  }catch(e){return reply({error:[401,403,409,429,503].includes(e?.status)?e.message:'Polar billing is temporarily unavailable.'},[401,403,409,429,503].includes(e?.status)?e.status:503)}}

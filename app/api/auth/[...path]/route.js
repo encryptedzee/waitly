@@ -2,7 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {getAuth} from '../../../../lib/neon-auth-server.mjs';
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor,rateFailureReason} from '../../../../lib/rate-limits.mjs';
-import {requireSameOrigin,normalizeAuthEmail} from '../../../../lib/auth-policy.mjs';
+import {requireApplicationOrigin,normalizeAuthEmail} from '../../../../lib/auth-policy.mjs';
 import {authErrorBody,authFailureCategory} from '../../../../lib/auth-feedback.mjs';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
@@ -25,7 +25,7 @@ async function handle(req,ctx){
   const auth=getAuth();
   if(req.method==='GET'){if(path!=='get-session')return fail('WAITLY_INVALID_REQUEST',404)}
   else{
-   stage='origin';requireSameOrigin(req,process.env.WAITLY_PREVIEW_ORIGIN);
+   stage='origin';requireApplicationOrigin(req);
    stage='operation';
    if(!emailPaths.has(path)&&path!=='sign-out')return fail('WAITLY_INVALID_REQUEST',404);
    if(emailPaths.has(path)){
