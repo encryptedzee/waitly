@@ -36,7 +36,7 @@ jobs:
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Apply required schema in disposable database
         run: |
-          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/004_creator_notices.sql db/005_push_devices.sql db/006_push_delivery.sql db/008_tracked_projects.sql db/009_private_files.sql db/010_surveys.sql db/011_activity_notices.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql db/020_team_workspace.sql db/021_billing_lifecycle.sql db/023_shopify_catalog.sql db/024_ga_connection.sql db/025_native_product_mapping.sql db/026_native_autopilot.sql db/027_business_scheduler.sql db/028_assistant_release.sql db/029_payment_sandbox.sql db/030_paddle_reconciliation.sql db/031_live_checkout.sql db/034_visual_media_budget.sql db/036_live_content_history.sql db/037_living_link_deadlines.sql; do
+          for migration in db/001_outcomes.sql db/002_group_followups.sql db/003_creator_accounts.sql db/004_creator_notices.sql db/005_push_devices.sql db/006_push_delivery.sql db/008_tracked_projects.sql db/009_private_files.sql db/010_surveys.sql db/011_activity_notices.sql db/013_measured_relay.sql db/014_visual_studio.sql db/015_account_subscriptions.sql db/016_commercial_engine.sql db/017_connect_foundation.sql db/018_autopilot_foundation.sql db/019_assistant_metering.sql db/020_team_workspace.sql db/021_billing_lifecycle.sql db/023_shopify_catalog.sql db/024_ga_connection.sql db/025_native_product_mapping.sql db/026_native_autopilot.sql db/027_business_scheduler.sql db/028_assistant_release.sql db/029_payment_sandbox.sql db/030_paddle_reconciliation.sql db/031_live_checkout.sql db/034_visual_media_budget.sql db/036_live_content_history.sql db/037_living_link_deadlines.sql db/038_living_link_catalog.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Research quota and spending ledger tests
@@ -80,3 +80,5 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/live-content-history.test.sql
       - name: Living Link deadline and reminder tests
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/living-link-deadlines.test.sql
+      - name: Living Link product history tests
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/living-link-catalog.test.sql

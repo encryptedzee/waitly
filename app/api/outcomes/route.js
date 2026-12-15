@@ -16,7 +16,8 @@ import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
 import {validatePresentationMedia} from '../../../lib/cover-policy.mjs';
 import {canManageVisualSharing,prepareVisualSharing} from '../../../lib/visual-sharing.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
-import {deadlineEditingReady,updateLinkContent} from '../../../lib/live-content.mjs';
+import {catalogEditingReady,deadlineEditingReady,updateLinkCatalog,updateLinkContent} from '../../../lib/live-content.mjs';
+import {validateCatalogEdits} from '../../../lib/live-catalog.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {surveyResponseCsv} from '../../../lib/survey-export.mjs';
 import {requiresPlusForPublication,mayPublishResearch} from '../../../lib/plus-policy.mjs';
@@ -36,7 +37,7 @@ export async function POST(req){
   if(raw.length>130000&&b.action!=='create')return reply({error:'Request too large'},413);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
-  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content'].includes(b.action);
+  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content','manage_edit_catalog'].includes(b.action);
   const creator=(managed||['create','assistant_publish','list'].includes(b.action))?await requireCreator(req):null;
   if(creator)await limitActor(sql,['create','assistant_publish'].includes(b.action)?'create':'manage',creator.uid);
   let publication=null;
@@ -92,6 +93,19 @@ export async function POST(req){
   if(!rows.length)return reply({error:'Link not found'},404);
   if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
+  if(b.action==='manage_edit_catalog'){
+   if(!['pending','in_progress'].includes(row.status))return reply({error:'Only active links can be edited.'},409);
+   if(typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt)))return reply({error:'Refresh the link before editing.'},400);
+   if(!await catalogEditingReady(sql))return reply({error:'Live product editing is temporarily unavailable.'},503);
+   const [visual]=await sql`SELECT presentation FROM waitly_presentations WHERE outcome_id=${row.id}`;
+   if(!catalogKind(visual?.presentation?.kind))return reply({error:'This link has no editable products.'},409);
+   if(visual.presentation.kind==='affiliate'&&!mayPublishAffiliate(await readAccountAccess(sql,creator.uid)))return reply({error:'An active Fultrail Business plan is required to edit affiliate products.'},403);
+   let products;
+   try{products=validateCatalogEdits(visual.presentation,b.products)}catch(e){return reply({error:e.message},400)}
+   const content=await updateLinkCatalog(sql,{id:row.id,ownerUid:creator.uid,updatedAt:b.updatedAt,products});
+   if(!content)return reply({error:'The link changed elsewhere. Refresh and try again.'},409);
+   return reply({ok:true,content,products});
+  }
   if(b.action==='manage_edit_content'){
    if(!['pending','in_progress'].includes(row.status))return reply({error:'Only active links can be edited.'},409);
    const title=typeof b.title==='string'?b.title.trim():'',description=typeof b.description==='string'?b.description.trim():null;
@@ -197,16 +211,18 @@ export async function POST(req){
   let survey=null;if(surveyConfig){const active=['pending','in_progress'].includes(row.status)&&!surveyConfig.closed_at,expired=Date.parse(row.deadline)<=Date.now(),open=active&&!expired,audience=row.completion_rule==='all'?'named':'open';survey={questions:surveyConfig.questions,target:surveyConfig.target,relay:audience==='open'&&surveyConfig.relay,outreach:audience==='open'&&surveyConfig.relay&&surveyConfig.outreach_enabled,open,audience,canClose:row.role==='owner'&&active,closeReason:surveyConfig.close_reason||(expired&&active?'expired':row.status==='cancelled'?'cancelled':null)};if(row.role==='owner'){const responses=await sql`SELECT r.answers,r.created_at,p.name AS member_name,(v.source_id IS NOT NULL) AS relayed FROM waitly_survey_responses r LEFT JOIN waitly_participants p ON p.id=r.member_id LEFT JOIN waitly_relay_visits v ON v.outcome_id=r.outcome_id AND v.browser_hash=r.response_hash AND r.member_id IS NULL WHERE r.outcome_id=${row.id} ORDER BY r.created_at,r.id`;const members=audience==='named'?await sql`SELECT p.id,p.name,EXISTS(SELECT 1 FROM waitly_survey_responses r WHERE r.outcome_id=p.outcome_id AND r.member_id=p.id) AS answered FROM waitly_participants p WHERE p.outcome_id=${row.id} ORDER BY p.name`:[];Object.assign(survey,{received:responses.length,analysis:analyzeSurvey(surveyConfig.questions,responses),members,responses,exportAvailable:false});if(managed){try{survey.exportAvailable=mayPublishResearch(await readAccountAccess(sql,creator.uid))}catch{survey.exportAvailable=false}}if(audience==='open'&&managed){const [stats]=await sql`SELECT count(*)::integer AS visits,count(*) FILTER(WHERE v.source_id IS NOT NULL)::integer AS relayed,count(*) FILTER(WHERE v.referral_id IS NOT NULL)::integer AS prepared,count(*) FILTER(WHERE v.passed)::integer AS passed,count(r.id)::integer AS responses,count(r.id) FILTER(WHERE v.source_id IS NOT NULL)::integer AS "relayedResponses" FROM waitly_relay_visits v LEFT JOIN waitly_survey_responses r ON r.outcome_id=v.outcome_id AND r.response_hash=v.browser_hash AND r.member_id IS NULL WHERE v.outcome_id=${row.id}`;survey.relayStats=stats}}else if(row.role==='participant'){survey.submitted=row.member_status==='completed'}}
   const [visual]=await sql`SELECT presentation FROM waitly_presentations WHERE outcome_id=${row.id}`;
   if(shares){shares.canManagePublicPreview=canManageVisualSharing(row,visual?.presentation,shares,surveyConfig);if(shares.canManagePublicPreview)shares.id=row.id;}
-  let contentHistory=null,deadlineEditable=false;
+  let contentHistory=null,deadlineEditable=false,catalogEditable=false;
   if(managed){
    deadlineEditable=await deadlineEditingReady(sql);
+   catalogEditable=catalogKind(visual?.presentation?.kind)&&await catalogEditingReady(sql);
    const [historySchema]=await sql`SELECT to_regclass('public.waitly_content_revisions') IS NOT NULL AS ready`;
    if(historySchema?.ready)contentHistory=await sql`
     SELECT r.id,r.previous_title,r.previous_description,r.title,r.description,r.created_at,
-           to_jsonb(r)->'previous_deadline' AS previous_deadline,to_jsonb(r)->'deadline' AS deadline
+           to_jsonb(r)->'previous_deadline' AS previous_deadline,to_jsonb(r)->'deadline' AS deadline,
+           to_jsonb(r)->'previous_products' AS previous_products,to_jsonb(r)->'products' AS products
     FROM public.waitly_content_revisions r JOIN waitly_outcomes o ON o.id=r.outcome_id
     WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid} ORDER BY r.id DESC LIMIT 10`;
   }
-  return reply({presentation:visual?.presentation||null,outcome:row,...(managed?{contentHistory,deadlineEditable}:{}),events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
+  return reply({presentation:visual?.presentation||null,outcome:row,...(managed?{contentHistory,deadlineEditable,catalogEditable}:{}),events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
  }catch(e){if(e?.code==='WQ001')return reply({error:'Your monthly research creation allowance is reached. See Plans & pricing for usage and upgrade information.'},409);if(e?.code==='WQ002')return reply({error:'This collection cannot accept another response right now. Contact the organizer.'},409);if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }

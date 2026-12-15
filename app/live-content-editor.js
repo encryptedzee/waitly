@@ -9,14 +9,30 @@ function localDeadline(value){
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 }
 
-export default function LiveContentEditor({outcome,history,deadlineEditable,onSave,busy}){
+function CatalogChanges({previous,products}){
+ return <>{products.map((product,index)=>{
+  const old=previous[index];
+  const changes=[['Name','name'],['Price','price'],['Details','detail']].filter(([,key])=>old?.[key]!==product[key]);
+  if(!changes.length)return null;
+  return <div key={index}><h4>Product {index+1} · {product.name}</h4>
+   <dl>{changes.map(([label,key])=><div key={key}>
+    <dt>Previous {label.toLowerCase()}</dt><dd className="survey-option-text">{old?.[key]||'None'}</dd>
+    <dt>Published {label.toLowerCase()}</dt><dd className="survey-option-text">{product[key]||'None'}</dd>
+   </div>)}</dl>
+  </div>;
+ })}</>;
+}
+
+export default function LiveContentEditor({outcome,history,deadlineEditable,catalogItems,onSave,busy}){
  const [draft,setDraft]=useState(null);
+ const [catalog,setCatalog]=useState(null);
  const [message,setMessage]=useState('');
  const [saving,setSaving]=useState(false);
  const locked=useRef(false);
  const active=activeStatuses.has(outcome.status);
  const version=outcome.content_version||outcome.updated_at;
- const changed=draft&&draft.version!==version;
+ const editing=draft||catalog;
+ const changed=editing&&editing.version!==version;
  const [deadlineError,setDeadlineError]=useState('');
 
  if(!active&&!history?.length)return null;
@@ -25,6 +41,37 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,onSa
   setMessage('');
   setDeadlineError('');
   setDraft({title:outcome.title,description:outcome.description||'',deadline:localDeadline(outcome.deadline),version});
+ }
+
+ function openCatalog(){
+  setMessage('');
+  setCatalog({version,selected:0,items:catalogItems.map(({name,price,detail})=>({name,price,detail}))});
+ }
+
+ async function save(fields,action,finish,confirmation){
+  locked.current=true;
+  setSaving(true);
+  try{
+   if(await onSave(fields,action)){
+    finish(null);
+    setMessage(confirmation);
+   }
+  }finally{
+   locked.current=false;
+   setSaving(false);
+  }
+ }
+
+ async function submitCatalog(event){
+  event.preventDefault();
+  if(locked.current||busy||changed||!active||!catalogItems)return;
+  const products=catalog.items.flatMap((product,index)=>{
+   const current=catalogItems[index];
+   return current&&['name','price','detail'].some(key=>current[key]!==product[key])
+    ?[{index,...product}]:[];
+  });
+  if(!products.length){setCatalog(null);return}
+  await save({updatedAt:catalog.version,products},'manage_edit_catalog',setCatalog,'Product changes saved.');
  }
 
  async function submit(event){
@@ -40,23 +87,16 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,onSa
    }
    fields.deadline=time.toISOString();
   }
-  locked.current=true;
-  setSaving(true);
-  try{
-   if(await onSave(fields)){
-    setDraft(null);
-    setMessage('Link content saved.');
-   }
-  }finally{
-   locked.current=false;
-   setSaving(false);
-  }
+  await save(fields,'manage_edit_content',setDraft,'Link content saved.');
  }
 
  return <section className="panel" aria-label="Live content">
   <div className="split">
    <div><h2>Live content</h2><p className="fine">Update the title, description{deadlineEditable?', or deadline':''} on the existing link.</p></div>
-   {active&&!draft&&<button type="button" className="button secondary small" disabled={busy} onClick={open}>Edit content</button>}
+   {active&&!editing&&<div className="buttons">
+    <button type="button" className="button secondary small" disabled={busy} onClick={open}>Edit content</button>
+    {!!catalogItems?.length&&<button type="button" className="button secondary small" disabled={busy} onClick={openCatalog}>Edit products</button>}
+   </div>}
   </div>
   {message&&<p className="fine" role="status">{message}</p>}
   {draft&&<form onSubmit={submit}>
@@ -72,14 +112,33 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,onSa
     </div>
    </fieldset>
   </form>}
+  {catalog&&<form className="ft-product-journey" onSubmit={submitCatalog}>
+   <fieldset disabled={saving||busy}>
+    <label>Product<select value={catalog.selected} onChange={event=>setCatalog({...catalog,selected:Number(event.target.value)})}>
+     {catalogItems?.map((item,index)=><option key={index} value={index}>{index+1}. {item.name}</option>)}
+    </select></label>
+    {[['name','Product name',100],['price','Displayed price',60],['detail','Product details',4000]].map(([key,label,max])=>{
+     const value=catalog.items[catalog.selected][key];
+     const change=event=>setCatalog({...catalog,items:catalog.items.map((item,index)=>index===catalog.selected?{...item,[key]:event.target.value}:item)});
+     return <label key={key}>{label}{key==='detail'
+      ?<textarea rows={3} maxLength={max} value={value} onChange={change}/>
+      :<input required={key==='name'} maxLength={max} value={value} onChange={change}/>}</label>;
+    })}
+    {changed&&<p className="fine" role="status">The link changed while this editor was open. Cancel and reopen it to edit the current catalog.</p>}
+    <div className="buttons">
+     <button type="submit" className="button small" disabled={changed||!active||!catalogItems}>{saving?'Saving…':'Publish product changes'}</button>
+     <button type="button" className="button secondary small" onClick={()=>setCatalog(null)}>Cancel</button>
+    </div>
+   </fieldset>
+  </form>}
   {history&&<details>
    <summary>Version history</summary>
    {!history.length?<p className="fine">New edits appear here after they are published.</p>:<>
     <p className="fine">Showing up to 10 recent edits. Only you can view this history.</p>
     <ul>{history.map(edit=><li key={edit.id}>
      <details>
-      <summary><time dateTime={edit.created_at}>{formatTime(edit.created_at)}</time> · {edit.title}</summary>
-      <dl>
+      <summary><time dateTime={edit.created_at}>{formatTime(edit.created_at)}</time> · {edit.products?'Products':edit.title}</summary>
+      {edit.products&&edit.previous_products?<CatalogChanges previous={edit.previous_products} products={edit.products}/>:<dl>
        <dt>Previous title</dt><dd>{edit.previous_title}</dd>
        <dt>Previous description</dt><dd className="description">{edit.previous_description||'No description'}</dd>
        <dt>Published title</dt><dd>{edit.title}</dd>
@@ -88,7 +147,7 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,onSa
         <dt>Previous deadline</dt><dd>{formatTime(edit.previous_deadline)}</dd>
         <dt>Published deadline</dt><dd>{formatTime(edit.deadline)}</dd>
        </>}
-      </dl>
+      </dl>}
      </details>
     </li>)}</ul>
    </>}
