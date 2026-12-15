@@ -26,6 +26,7 @@ BEGIN
   RAISE EXCEPTION 'The next edit must use the previously published content';
  END IF;
 
+ DELETE FROM waitly_notices WHERE outcome_id=activity;
  DELETE FROM waitly_outcomes WHERE id=activity;
  IF EXISTS (SELECT 1 FROM waitly_content_revisions WHERE outcome_id=activity) THEN
   RAISE EXCEPTION 'Deleted outcomes must not retain private content history';

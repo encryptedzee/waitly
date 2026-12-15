@@ -1,6 +1,7 @@
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor} from '../../../lib/rate-limits.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
+import {deadlineEditingReady} from '../../../lib/live-content.mjs';
 import {isOutcomeId} from '../../../lib/share-vault.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -25,7 +26,8 @@ export async function POST(req){
   }
   // Catch up on deadlines when a creator opens the workspace, even without a scheduler.
   // The unique constraint deduplicates concurrent reads and scheduler events.
-  await sql`WITH candidates AS (
+  if(await deadlineEditingReady(sql))await sql`SELECT waitly_sync_owner_notices(${creator.uid})`;
+  else await sql`WITH candidates AS (
     SELECT id,status,deadline,updated_at,CASE WHEN status IN ('completed','declined','cancelled') THEN status WHEN deadline<=now() THEN 'overdue' ELSE 'due_soon' END AS kind
     FROM waitly_outcomes WHERE owner_uid=${creator.uid}
     AND (status IN ('completed','declined','cancelled') OR (status IN ('pending','in_progress') AND deadline<=now()+interval '24 hours'))
