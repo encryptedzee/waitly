@@ -16,6 +16,7 @@ import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
 import {validatePresentationMedia} from '../../../lib/cover-policy.mjs';
 import {canManageVisualSharing,prepareVisualSharing} from '../../../lib/visual-sharing.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
+import {updateLinkContent} from '../../../lib/live-content.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {surveyResponseCsv} from '../../../lib/survey-export.mjs';
 import {requiresPlusForPublication,mayPublishResearch} from '../../../lib/plus-policy.mjs';
@@ -85,21 +86,22 @@ export async function POST(req){
   if(managed&&!isOutcomeId(b.id))return reply({error:'Activity not found'},404);
   if(!managed&&!validToken(b.token))return reply({error:'Link not found'},404);
   const hash=managed?null:digest(b.token);
-  const rows=managed?await sql`SELECT id,mode,title,description,deadline,status,created_at,updated_at,completed_at,completion_rule,share_ciphertext,NULL::uuid AS member_id,NULL::text AS member_name,NULL::text AS member_status,'owner' AS role FROM waitly_outcomes WHERE id=${b.id}::uuid AND owner_uid=${creator.uid}`:await sql`SELECT o.id,o.mode,o.title,o.description,o.deadline,o.status,o.created_at,o.updated_at,o.completed_at,o.completion_rule,m.id AS member_id,m.name AS member_name,m.status AS member_status,CASE WHEN o.owner_uid IS NULL AND o.owner_hash=${hash} THEN 'owner' WHEN m.id IS NOT NULL THEN 'participant' ELSE 'guest' END AS role FROM waitly_outcomes o LEFT JOIN waitly_participants m ON m.outcome_id=o.id AND m.token_hash=${hash} WHERE (o.owner_uid IS NULL AND o.owner_hash=${hash}) OR (o.completion_rule='single' AND o.guest_hash=${hash}) OR m.id IS NOT NULL`;
+  const rows=managed?await sql`SELECT id,mode,title,description,deadline,status,created_at,updated_at,completed_at,completion_rule,share_ciphertext,
+   to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS content_version,
+   NULL::uuid AS member_id,NULL::text AS member_name,NULL::text AS member_status,'owner' AS role FROM waitly_outcomes WHERE id=${b.id}::uuid AND owner_uid=${creator.uid}`:await sql`SELECT o.id,o.mode,o.title,o.description,o.deadline,o.status,o.created_at,o.updated_at,o.completed_at,o.completion_rule,m.id AS member_id,m.name AS member_name,m.status AS member_status,CASE WHEN o.owner_uid IS NULL AND o.owner_hash=${hash} THEN 'owner' WHEN m.id IS NOT NULL THEN 'participant' ELSE 'guest' END AS role FROM waitly_outcomes o LEFT JOIN waitly_participants m ON m.outcome_id=o.id AND m.token_hash=${hash} WHERE (o.owner_uid IS NULL AND o.owner_hash=${hash}) OR (o.completion_rule='single' AND o.guest_hash=${hash}) OR m.id IS NOT NULL`;
   if(!rows.length)return reply({error:'Link not found'},404);
   if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
-  const surveyRows=await sql`SELECT questions,target,relay,outreach_enabled,closed_at,close_reason FROM waitly_surveys WHERE outcome_id=${row.id}`;const surveyConfig=surveyRows[0]||null;
   if(b.action==='manage_edit_content'){
    if(!['pending','in_progress'].includes(row.status))return reply({error:'Only active links can be edited.'},409);
    const title=typeof b.title==='string'?b.title.trim():'',description=typeof b.description==='string'?b.description.trim():null;
    if(!title||title.length>120||description===null||description.length>2000)return reply({error:'Use a title of 1–120 characters and description of up to 2000 characters.'},400);
    if(typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt)))return reply({error:'Refresh the link before editing.'},400);
-   // Keep the URL, question identifiers, response history and sharing permissions unchanged.
-   const changed=await sql`WITH updated AS (UPDATE waitly_outcomes SET title=${title},description=${description},updated_at=now() WHERE id=${row.id}::uuid AND owner_uid=${creator.uid} AND status IN ('pending','in_progress') AND updated_at=${b.updatedAt}::timestamptz RETURNING id,status,updated_at), logged AS (INSERT INTO waitly_events(outcome_id,actor,status,note) SELECT id,'owner',status,'Link content updated by creator' FROM updated RETURNING id) SELECT updated.updated_at FROM updated,logged`;
-   if(!changed.length)return reply({error:'The link changed elsewhere. Refresh and try again.'},409);
-   return reply({ok:true,updatedAt:changed[0].updated_at});
+   const saved=await updateLinkContent(sql,{id:row.id,ownerUid:creator.uid,title,description,updatedAt:b.updatedAt});
+   if(!saved)return reply({error:'The link changed elsewhere. Refresh and try again.'},409);
+   return reply({ok:true,updatedAt:saved.updated_at,content:saved});
   }
+  const surveyRows=await sql`SELECT questions,target,relay,outreach_enabled,closed_at,close_reason FROM waitly_surveys WHERE outcome_id=${row.id}`;const surveyConfig=surveyRows[0]||null;
   if(b.action==='manage_public_preview'){
    if(typeof b.enabled!=='boolean'||b.enabled&&b.confirmed!==true)return reply({error:'Confirm the public sharing choice.'},400);
    const [visual]=await sql`SELECT p.presentation,o.guest_hash FROM waitly_presentations p JOIN waitly_outcomes o ON o.id=p.outcome_id WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid}`;
@@ -188,6 +190,14 @@ export async function POST(req){
   let survey=null;if(surveyConfig){const active=['pending','in_progress'].includes(row.status)&&!surveyConfig.closed_at,expired=Date.parse(row.deadline)<=Date.now(),open=active&&!expired,audience=row.completion_rule==='all'?'named':'open';survey={questions:surveyConfig.questions,target:surveyConfig.target,relay:audience==='open'&&surveyConfig.relay,outreach:audience==='open'&&surveyConfig.relay&&surveyConfig.outreach_enabled,open,audience,canClose:row.role==='owner'&&active,closeReason:surveyConfig.close_reason||(expired&&active?'expired':row.status==='cancelled'?'cancelled':null)};if(row.role==='owner'){const responses=await sql`SELECT r.answers,r.created_at,p.name AS member_name,(v.source_id IS NOT NULL) AS relayed FROM waitly_survey_responses r LEFT JOIN waitly_participants p ON p.id=r.member_id LEFT JOIN waitly_relay_visits v ON v.outcome_id=r.outcome_id AND v.browser_hash=r.response_hash AND r.member_id IS NULL WHERE r.outcome_id=${row.id} ORDER BY r.created_at,r.id`;const members=audience==='named'?await sql`SELECT p.id,p.name,EXISTS(SELECT 1 FROM waitly_survey_responses r WHERE r.outcome_id=p.outcome_id AND r.member_id=p.id) AS answered FROM waitly_participants p WHERE p.outcome_id=${row.id} ORDER BY p.name`:[];Object.assign(survey,{received:responses.length,analysis:analyzeSurvey(surveyConfig.questions,responses),members,responses,exportAvailable:false});if(managed){try{survey.exportAvailable=mayPublishResearch(await readAccountAccess(sql,creator.uid))}catch{survey.exportAvailable=false}}if(audience==='open'&&managed){const [stats]=await sql`SELECT count(*)::integer AS visits,count(*) FILTER(WHERE v.source_id IS NOT NULL)::integer AS relayed,count(*) FILTER(WHERE v.referral_id IS NOT NULL)::integer AS prepared,count(*) FILTER(WHERE v.passed)::integer AS passed,count(r.id)::integer AS responses,count(r.id) FILTER(WHERE v.source_id IS NOT NULL)::integer AS "relayedResponses" FROM waitly_relay_visits v LEFT JOIN waitly_survey_responses r ON r.outcome_id=v.outcome_id AND r.response_hash=v.browser_hash AND r.member_id IS NULL WHERE v.outcome_id=${row.id}`;survey.relayStats=stats}}else if(row.role==='participant'){survey.submitted=row.member_status==='completed'}}
   const [visual]=await sql`SELECT presentation FROM waitly_presentations WHERE outcome_id=${row.id}`;
   if(shares){shares.canManagePublicPreview=canManageVisualSharing(row,visual?.presentation,shares,surveyConfig);if(shares.canManagePublicPreview)shares.id=row.id;}
-  return reply({presentation:visual?.presentation||null,outcome:row,events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
+  let contentHistory=null;
+  if(managed){
+   const [historySchema]=await sql`SELECT to_regclass('public.waitly_content_revisions') IS NOT NULL AS ready`;
+   if(historySchema?.ready)contentHistory=await sql`
+    SELECT r.id,r.previous_title,r.previous_description,r.title,r.description,r.created_at
+    FROM public.waitly_content_revisions r JOIN waitly_outcomes o ON o.id=r.outcome_id
+    WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid} ORDER BY r.id DESC LIMIT 10`;
+  }
+  return reply({presentation:visual?.presentation||null,outcome:row,...(managed?{contentHistory}:{}),events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
  }catch(e){if(e?.code==='WQ001')return reply({error:'Your monthly research creation allowance is reached. See Plans & pricing for usage and upgrade information.'},409);if(e?.code==='WQ002')return reply({error:'This collection cannot accept another response right now. Contact the organizer.'},409);if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }
