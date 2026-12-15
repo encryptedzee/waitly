@@ -15,7 +15,7 @@ export function LiquidJourney({steps,stage}){
   </div>
  </aside>
 }
-export default function CreationJourney({steps,stage,label,title,description,backHref='#services',error,wide=false,children,actions,busy=false,quickAdvance=false}){
+export default function CreationJourney({steps,stage,label,title,description,backHref='#services',backLabel='Back to workspace',error,wide=false,children,actions,busy=false,quickAdvance=false}){
  const heading=useRef(null),sceneRef=useRef(null),errorRef=useRef(null),first=useRef(true),[scene,setScene]=useState({stage,direction:'forward'});
  if(scene.stage!==stage)setScene({stage,direction:stage>scene.stage?'forward':'back'});
  useEffect(()=>{if(first.current){first.current=false;return}const el=sceneRef.current;if(!el||el.closest('[hidden]'))return;const field=quickAdvance&&matchMedia('(pointer: fine)').matches?el?.querySelector('.ft-journey-fields input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),.ft-journey-fields textarea'):null;(field||heading.current)?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest',behavior:'instant'})},[stage]);
@@ -26,7 +26,7 @@ export default function CreationJourney({steps,stage,label,title,description,bac
   const next=sceneRef.current?.querySelector('[data-journey-next]');if(!next||next.disabled)return;e.preventDefault();next.click()
  }
  return <section className={'workspace ft-journey '+(wide?'ft-journey-wide':'')} data-journey-beat={journeyBeat(stage,steps.length)} aria-busy={busy||undefined}>
- <div className="ft-journey-top"><a className="back" href={backHref}>← Back to workspace</a><span>{label}</span></div>
+ <div className="ft-journey-top"><a className="back" href={backHref}><span aria-hidden="true">← </span>{backLabel}</a><span>{label}</span></div>
  <LiquidJourney steps={steps} stage={stage}/>
  <div key={stage} ref={sceneRef} onKeyDown={complete} data-direction={scene.direction} className="ft-journey-scene"><header className="ft-journey-heading"><h1 ref={heading} tabIndex={-1}>{title}</h1>{description&&<p>{description}</p>}</header>
  {error&&<p ref={errorRef} tabIndex={-1} className="error ft-journey-error" role="alert">{error}</p>}<div className="ft-journey-body">{children}</div>{actions&&<footer className="ft-journey-actions">{actions}</footer>}{quickAdvance&&<p className="ft-completion-hint">Finish with Done or Enter. For a text area, use Ctrl / ⌘ + Enter.</p>}</div>
