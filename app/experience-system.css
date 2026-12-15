@@ -97,3 +97,8 @@
 @media(max-width:540px){.fx-document-intro{grid-template-columns:1fr;gap:12px}.fx-document-intro>.fx-art{aspect-ratio:2.6}}
 
 .fx-file-quota{padding:16px;border:1px solid var(--fx-border);border-radius:15px;background:var(--fx-surface);margin:16px 0}.fx-file-quota progress{display:block;width:100%;height:10px;accent-color:var(--hub-accent);margin:10px 0}.fx-file-quota .fine{display:block}.fx-file-quota .split{gap:8px;flex-wrap:wrap}
+
+.ft-message-list{list-style:none;padding:0;margin:12px 0 16px;max-height:23rem;overflow:auto}
+.ft-message-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.ft-message-list time{flex:none}
+.ft-message-list p{margin:6px 0 0}

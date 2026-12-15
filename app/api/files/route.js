@@ -4,7 +4,7 @@ import {fileCollectionsReady,submitterName} from '../../../lib/file-collections.
 import {neon} from '@neondatabase/serverless';
 import {limitRequest,limitActor,clientSubject} from '../../../lib/rate-limits.mjs';
 import {randomUUID} from 'node:crypto';
-import {put,get} from '@vercel/blob';
+import {getPrivateFile,putPrivateFile} from '../../../lib/private-file-storage.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {isOutcomeId} from '../../../lib/share-vault.mjs';
 import {validToken,digest} from '../../../lib/outcomes.mjs';
@@ -42,7 +42,7 @@ export async function POST(req){try{
    const [reserve]=await sql`SELECT waitly_reserve_file(${id}::uuid,${outcome}::uuid,${hash}::text,${pos}::integer,${info.filename}::text,${info.mediaType}::text,${info.size}::integer) AS ok`;
    if(!reserve?.ok)return reply({error:'Upload not permitted, request closed, or testing quota reached.'},409);
   }
-  await put((open?'waitly-open-files/':'waitly-files/')+id,bytes,{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:'application/octet-stream'});
+  await putPrivateFile(sql,(open?'waitly-open-files/':'waitly-files/')+id,bytes);
   const [ready]=open?await sql`SELECT waitly_ready_open_file(${id}::uuid,${hash}::text) AS ok`:await sql`SELECT waitly_ready_file(${id}::uuid,${hash}::text) AS ok`;
   if(!ready?.ok)return reply({error:'Request changed during upload. File is not available; contact the test administrator.'},409);
   return reply({ok:true,id},201);
@@ -57,8 +57,8 @@ export async function POST(req){try{
  if(!rows.length)rows=await sql`SELECT f.id,f.filename,f.byte_size FROM waitly_files f JOIN waitly_outcomes o ON o.id=f.outcome_id WHERE f.id=${b.id}::uuid AND o.id=${b.outcomeId}::uuid AND f.state='ready' AND ((${uid}::text IS NOT NULL AND o.owner_uid=${uid}) OR (${hash}::text IS NOT NULL AND ((o.completion_rule='single' AND f.member_id IS NULL AND o.guest_hash=${hash}) OR EXISTS(SELECT 1 FROM waitly_participants p WHERE p.id=f.member_id AND p.outcome_id=o.id AND p.token_hash=${hash}))))`;
  if(!rows.length)return reply({error:'File not found'},404);
  await limitActor(sql,'download',uid||hash);
- const f=rows[0],result=await get((open?'waitly-open-files/':'waitly-files/')+f.id,{access:'private'});
- if(!result||result.statusCode!==200||!result.stream)return reply({error:'File unavailable'},404);
+ const f=rows[0],data=await getPrivateFile(sql,(open?'waitly-open-files/':'waitly-files/')+f.id);
+ if(!data)return reply({error:'File unavailable'},404);
  const safe=f.filename.replace(/[^a-zA-Z0-9._-]/g,'_');
- return new Response(result.stream,{headers:{...headers,'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="'+safe+'"','Content-Security-Policy':"default-src 'none'; sandbox"}});
+ return new Response(data,{headers:{...headers,'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="'+safe+'"','Content-Security-Policy':"default-src 'none'; sandbox"}});
  }catch(e){if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly file operation failed:',e?.code||'unknown');return reply({error:'File operation failed. No successful upload is confirmed.'},503)}}

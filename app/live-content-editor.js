@@ -137,8 +137,9 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,cata
     <p className="fine">Showing up to 10 recent edits. Only you can view this history.</p>
     <ul>{history.map(edit=><li key={edit.id}>
      <details>
-      <summary><time dateTime={edit.created_at}>{formatTime(edit.created_at)}</time> · {edit.products?'Products':edit.title}</summary>
-      {edit.products&&edit.previous_products?<CatalogChanges previous={edit.previous_products} products={edit.products}/>:<dl>
+      <summary><time dateTime={edit.created_at}>{formatTime(edit.created_at)}</time> · {edit.products?'Products':edit.previous_file||edit.file?'Supporting document':edit.title}</summary>
+      {edit.products&&edit.previous_products?<CatalogChanges previous={edit.previous_products} products={edit.products}/>:edit.previous_file||edit.file
+       ?<dl><dt>Previous document</dt><dd>{edit.previous_file||'None'}</dd><dt>Published document</dt><dd>{edit.file||'None'}</dd></dl>:<dl>
        <dt>Previous title</dt><dd>{edit.previous_title}</dd>
        <dt>Previous description</dt><dd className="description">{edit.previous_description||'No description'}</dd>
        <dt>Published title</dt><dd>{edit.title}</dd>

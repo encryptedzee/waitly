@@ -18,6 +18,9 @@ import {canManageVisualSharing,prepareVisualSharing} from '../../../lib/visual-s
 import {requireCreator} from '../../../lib/creator-auth.mjs';
 import {catalogEditingReady,deadlineEditingReady,updateLinkCatalog,updateLinkContent} from '../../../lib/live-content.mjs';
 import {validateCatalogEdits} from '../../../lib/live-catalog.mjs';
+import {linkMessagingReady} from '../../../lib/link-messages.mjs';
+import {linkDocumentReady} from '../../../lib/link-documents.mjs';
+import {linkRemindersReady,reminderHours} from '../../../lib/link-reminders.mjs';
 import {readAccountAccess} from '../../../lib/account-access.mjs';
 import {surveyResponseCsv} from '../../../lib/survey-export.mjs';
 import {requiresPlusForPublication,mayPublishResearch} from '../../../lib/plus-policy.mjs';
@@ -37,7 +40,7 @@ export async function POST(req){
   if(raw.length>130000&&b.action!=='create')return reply({error:'Request too large'},413);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
-  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content','manage_edit_catalog'].includes(b.action);
+  const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content','manage_edit_catalog','manage_reminders'].includes(b.action);
   const creator=(managed||['create','assistant_publish','list'].includes(b.action))?await requireCreator(req):null;
   if(creator)await limitActor(sql,['create','assistant_publish'].includes(b.action)?'create':'manage',creator.uid);
   let publication=null;
@@ -93,6 +96,14 @@ export async function POST(req){
   if(!rows.length)return reply({error:'Link not found'},404);
   if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
+  if(b.action==='manage_reminders'){
+   if(typeof b.enabled!=='boolean'||!reminderHours.includes(b.hours)||typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt))){
+    return reply({error:'Choose valid reminder settings.'},400);
+   }
+   if(!await linkRemindersReady(sql))return reply({error:'Reminder settings are temporarily unavailable.'},503);
+   const [result]=await sql`SELECT waitly_update_link_reminders(${row.id}::uuid,${creator.uid},${b.updatedAt}::timestamptz,${b.enabled},${b.hours}) AS ok`;
+   return result?.ok?reply({ok:true}):reply({error:'The link changed or closed. Refresh and try again.'},409);
+  }
   if(b.action==='manage_edit_catalog'){
    if(!['pending','in_progress'].includes(row.status))return reply({error:'Only active links can be edited.'},409);
    if(typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt)))return reply({error:'Refresh the link before editing.'},400);
@@ -219,10 +230,35 @@ export async function POST(req){
    if(historySchema?.ready)contentHistory=await sql`
     SELECT r.id,r.previous_title,r.previous_description,r.title,r.description,r.created_at,
            to_jsonb(r)->'previous_deadline' AS previous_deadline,to_jsonb(r)->'deadline' AS deadline,
-           to_jsonb(r)->'previous_products' AS previous_products,to_jsonb(r)->'products' AS products
+           to_jsonb(r)->'previous_products' AS previous_products,to_jsonb(r)->'products' AS products,
+           to_jsonb(r)->'previous_file' AS previous_file,to_jsonb(r)->'file' AS file
     FROM public.waitly_content_revisions r JOIN waitly_outcomes o ON o.id=r.outcome_id
     WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid} ORDER BY r.id DESC LIMIT 10`;
   }
-  return reply({presentation:visual?.presentation||null,outcome:row,...(managed?{contentHistory,deadlineEditable,catalogEditable}:{}),events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
+  let conversation=null;
+  const privateRequest=row.completion_rule==='all'||(!surveyConfig&&!openFiles);
+  if(row.mode==='request'&&row.status!=='cancelled'&&privateRequest&&(managed||row.role!=='owner')&&await linkMessagingReady(sql)){
+   if(managed&&row.completion_rule==='all'){
+    const threads=await sql`SELECT p.id,p.name FROM waitly_participants p JOIN waitly_outcomes o ON o.id=p.outcome_id
+     WHERE o.id=${row.id}::uuid AND o.owner_uid=${creator.uid} ORDER BY p.name,p.id`;
+    if(threads.length)conversation={threads};
+   }else if(managed?shares:row.role==='guest'||row.role==='participant')conversation={threads:null};
+  }
+  let supportingFile=null;
+  if(filesEnabled()&&row.mode==='request'&&row.status!=='cancelled'&&privateRequest&&(managed||row.role!=='owner')
+   &&await linkDocumentReady(sql)){
+   const [file]=await sql`SELECT filename,byte_size FROM waitly_link_documents WHERE outcome_id=${row.id}::uuid AND state='active'`;
+   if(file||managed){
+    const canEdit=managed&&['pending','in_progress'].includes(row.status);
+    supportingFile={file:file||null,canEdit,extended:canEdit&&await extendedFilesReady(sql)};
+   }
+  }
+  let reminders=null;
+  if(managed&&await linkRemindersReady(sql)){
+   const [setting]=await sql`SELECT reminders_enabled AS enabled,reminder_hours AS hours FROM waitly_outcomes
+    WHERE id=${row.id}::uuid AND owner_uid=${creator.uid}`;
+   reminders=setting||null;
+  }
+  return reply({presentation:visual?.presentation||null,outcome:row,conversation,supportingFile,...(managed?{contentHistory,deadlineEditable,catalogEditable,reminders}:{}),events:(surveyConfig||openFiles)&&row.role!=='owner'?[]:events,actions,participants:surveyConfig?[]:participants,counts:surveyConfig?null:counts,followups,shares,tracking,survey,delivery:required||project?{required,open:openFiles,allowance,enabled:filesEnabled(),extended:filesEnabled()&&await extendedFilesReady(sql),files:fileRows}:null});
  }catch(e){if(e?.code==='WQ001')return reply({error:'Your monthly research creation allowance is reached. See Plans & pricing for usage and upgrade information.'},409);if(e?.code==='WQ002')return reply({error:'This collection cannot accept another response right now. Contact the organizer.'},409);if(e?.code==='23514')return reply({error:'Required submissions or acceptance are missing.'},409);if(e?.status===429)return Response.json({error:e.message},{status:429,headers:{'Cache-Control':'no-store','Retry-After':String(e.retryAfter)}});if([401,403,503].includes(e?.status))return reply({error:e.message},e.status);console.error('Waitly operation failed:',e?.code||'unknown');return reply({error:'Service unavailable. Try again later.'},503)}
 }
