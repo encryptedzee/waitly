@@ -90,7 +90,7 @@ export default function LinkConversation({id,managed,token,conversation}){
  const threads=conversation.threads;
  const [selection,setSelection]=useState(threads?.[0]?.id||null);
  const thread=threads?.find(item=>item.id===selection)?.id||threads?.[0]?.id||null;
- return <section className="panel" aria-label="Messages">
+ return <section className="panel" id="ft-link-messages" tabIndex={-1} aria-label="Messages">
   <h2>Messages</h2>
   <p className="fine">Messages are visible to the creator and anyone who has this recipient link.</p>
   {threads&&<label>Recipient<select aria-label="Recipient" value={thread} onChange={event=>setSelection(event.target.value)}>

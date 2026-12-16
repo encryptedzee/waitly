@@ -107,3 +107,10 @@
 @media(prefers-reduced-motion:reduce){.ft-story-explanation{animation:none!important}.ft-story-node{transition:none!important}}
 :root[data-ambient-motion="paused"] .ft-story-explanation{animation:none!important}
 :root[data-ambient-motion="paused"] .ft-story-node{transition:none!important}
+
+
+html[data-theme="dark"] .outcome .ft-link-dates small { color: #bcb8c9; }
+html[data-theme="dark"] .outcome .ft-link-dates strong { color: #f3f0f8; }
+.shared-link { padding-top: 1rem; }
+.ft-shared-link-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem; }
+#ft-link-messages { scroll-margin-top: 5rem; }

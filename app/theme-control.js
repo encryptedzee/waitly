@@ -4,9 +4,9 @@ import MotionToggle from './motion-toggle.js';
 import {THEME_KEY,normalizeTheme,themeColor} from '../lib/theme.mjs';
 function apply(mode){document.documentElement.dataset.theme=mode;document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>meta.content=themeColor(mode))}
 export default function ThemeControl(){
- const [mode,setMode]=useState('light');
+ const [mode,setMode]=useState('dark');
  useEffect(()=>{
-  function read(){let preference='light';try{preference=normalizeTheme(localStorage.getItem(THEME_KEY))}catch{}setMode(preference);apply(preference)}
+  function read(){let preference='dark';try{preference=normalizeTheme(localStorage.getItem(THEME_KEY))}catch{}setMode(preference);apply(preference)}
   function storageChange(e){if(e.key===THEME_KEY||e.key===null)read()}
   read();window.addEventListener('storage',storageChange);return()=>window.removeEventListener('storage',storageChange)
  },[]);
