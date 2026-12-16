@@ -13,13 +13,32 @@ async function call(body,signal){
 function Thread({id,managed,token,thread}){
  const [record,setRecord]=useState(null),[text,setText]=useState(''),[issue,setIssue]=useState(''),[sent,setSent]=useState(false);
  const [loading,setLoading]=useState(true),[sending,setSending]=useState(false);
- const operation=useRef(null),locked=useRef(false);
+ const operation=useRef(null),locked=useRef(false),sendVersion=useRef(0);
  useEffect(()=>{
   const controller=new AbortController();
-  call({action:'list',id,managed,token,thread},controller.signal)
-   .then(setRecord).catch(error=>{if(!controller.signal.aborted)setIssue(error.message)})
-   .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
-  return ()=>controller.abort();
+  let pending=false;
+  async function refresh(){
+   if(pending||locked.current||document.hidden)return;
+   pending=true;
+   const version=sendVersion.current;
+   try{
+    const next=await call({action:'list',id,managed,token,thread},controller.signal);
+    if(version===sendVersion.current&&!locked.current&&!controller.signal.aborted)setRecord(next);
+   }catch(error){
+    if(!controller.signal.aborted)setIssue(error.message);
+   }finally{
+    pending=false;
+    if(!controller.signal.aborted)setLoading(false);
+   }
+  }
+  refresh();
+  const timer=window.setInterval(refresh,5000);
+  document.addEventListener('visibilitychange',refresh);
+  return ()=>{
+   controller.abort();
+   window.clearInterval(timer);
+   document.removeEventListener('visibilitychange',refresh);
+  };
  },[id,managed,token,thread]);
 
  async function reload(){
@@ -33,6 +52,7 @@ function Thread({id,managed,token,thread}){
   event.preventDefault();
   if(locked.current||!text.trim()||!record?.canSend)return;
   locked.current=true;
+  sendVersion.current+=1;
   setSending(true);
   setIssue('');
   setSent(false);
@@ -70,8 +90,8 @@ export default function LinkConversation({id,managed,token,conversation}){
  const threads=conversation.threads;
  const [selection,setSelection]=useState(threads?.[0]?.id||null);
  const thread=threads?.find(item=>item.id===selection)?.id||threads?.[0]?.id||null;
- return <section className="panel" aria-label="Private messages">
-  <h2>Private messages</h2>
+ return <section className="panel" aria-label="Messages">
+  <h2>Messages</h2>
   <p className="fine">Messages are visible to the creator and anyone who has this recipient link.</p>
   {threads&&<label>Recipient<select aria-label="Recipient" value={thread} onChange={event=>setSelection(event.target.value)}>
    {threads.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
