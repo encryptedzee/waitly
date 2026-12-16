@@ -2,12 +2,12 @@
 import {useEffect,useRef,useState} from 'react';
 import Glyph from './glyph.js';
 import {activeDestination,primaryDestinations} from '../lib/navigation.mjs';
-import {templates} from '../lib/templates.mjs';
+import {getSolution,pilotSolutions} from '../lib/solution-discovery.mjs';
 import {workspacePresentation} from '../lib/workspace-presentation.mjs';
 export default function Sidebar({collapsed,onToggle,view,tab,businessSection,businessName,isBusiness,history,user,access,accessUnverified,operationSection,onNavigate,onLogout,activeId}){
  const active=activeDestination(view,tab,operationSection,businessSection),planLabel=workspacePresentation(access,!accessUnverified).label;
  const items=primaryDestinations(access,accessUnverified),[query,setQuery]=useState(''),[unread,setUnread]=useState(null),[accountOpen,setAccountOpen]=useState(false),dialog=useRef(null),accountMenu=useRef(null);
- const searchItems=[...items,...templates.map(t=>['solution:'+t.id,t.title,t.icon]),['plans','Settings & billing','list'],...(isBusiness?[['business-profile','Business profile','users']]:[])];
+ const searchItems=[...items,...pilotSolutions.map(getSolution).map(t=>['solution:'+t.id,t.title,t.icon]),['plans','Settings & billing','list'],...(isBusiness?[['business-profile','Business profile','users']]:[])];
  function search(){setQuery('');if(!dialog.current?.open)dialog.current?.showModal()}
  function go(key){if(dialog.current?.open)dialog.current.close();setAccountOpen(false);onNavigate(key)}
  useEffect(()=>{let live=true,pending=false;setUnread(null);async function load(){if(!live||pending||document.visibilityState!=='visible')return;pending=true;try{const r=await fetch('/api/notices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'count'}),cache:'no-store'}),x=await r.json();if(live&&r.ok&&Number.isInteger(x.unread)&&x.unread>=0)setUnread(x.unread)}catch{}finally{pending=false}}const updated=e=>{if(live&&e.detail?.uid===user.uid&&Number.isInteger(e.detail.unread))setUnread(e.detail.unread)};load();const timer=setInterval(load,60000);document.addEventListener('visibilitychange',load);window.addEventListener('fultrail-inbox-count',updated);return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',load);window.removeEventListener('fultrail-inbox-count',updated)}},[user?.uid]);

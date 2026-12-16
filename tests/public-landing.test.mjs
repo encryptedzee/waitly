@@ -8,7 +8,7 @@ test('launch messaging explains actual measured distribution without implying tr
  const page=read('app/public-landing.js'),studio=read('app/collection-studio.js');
  assert.match(page,/eligible reusable collection/);assert.match(page,/voluntary forwarding/);assert.match(page,/not confirmed message deliveries or verified people/);assert.match(page,/never sends messages automatically/);
  assert.match(studio,/Enable Fultrail Relay/);assert.match(studio,/No contacts accessed, no automatic messages/);
- assert.deepEqual(publicPlans.map(p=>p.price),[0,5,9.99]);
+ assert.deepEqual(publicPlans.map(p=>p.price),[0,3,5]);
  assert.match(read('app/relay-panel.js'),/Open the Share tab for channel-specific tracked links/);
 });
 
