@@ -38,7 +38,7 @@ export async function POST(req){
   const raw=await req.text();if(raw.length>MEDIA_BUDGET.request)return reply({error:'Request too large'},413);
   let b;try{b=JSON.parse(raw)}catch{return reply({error:'Invalid request'},400)}
   if(!b||typeof b!=='object')return reply({error:'Invalid request'},400);
-  if(raw.length>130000&&b.action!=='create')return reply({error:'Request too large'},413);
+  if(raw.length>130000&&!['create','manage_edit_catalog'].includes(b.action))return reply({error:'Request too large'},413);
   if(!process.env.DATABASE_URL)return reply({error:'Database not configured'},503);
   const sql=neon(process.env.DATABASE_URL);await limitRequest(sql,req,'outcomes');
   const managed=['manage_read','manage_update','manage_track','manage_survey_close','manage_relay','manage_survey_export','manage_public_preview','manage_edit_content','manage_edit_catalog','manage_reminders'].includes(b.action);
@@ -100,16 +100,20 @@ export async function POST(req){
    }
    return reply({id:rows[0].id,...shares,canManagePublicPreview:!!(survey&&presentation&&!members.length)},201);
   }
-  if(!managed&&!['read','update','track','survey_submit','survey_status'].includes(b.action))return reply({error:'Unknown action'},400);
+  if(!managed&&!['read','visual_version','update','track','survey_submit','survey_status'].includes(b.action))return reply({error:'Unknown action'},400);
   if(managed&&!isOutcomeId(b.id))return reply({error:'Activity not found'},404);
   if(!managed&&!validToken(b.token))return reply({error:'Link not found'},404);
   const hash=managed?null:digest(b.token);
   const rows=managed?await sql`SELECT id,mode,title,description,deadline,status,created_at,updated_at,completed_at,completion_rule,share_ciphertext,
    to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS content_version,
-   NULL::uuid AS member_id,NULL::text AS member_name,NULL::text AS member_status,'owner' AS role FROM waitly_outcomes WHERE id=${b.id}::uuid AND owner_uid=${creator.uid}`:await sql`SELECT o.id,o.mode,o.title,o.description,o.deadline,o.status,o.created_at,o.updated_at,o.completed_at,o.completion_rule,m.id AS member_id,m.name AS member_name,m.status AS member_status,CASE WHEN o.owner_uid IS NULL AND o.owner_hash=${hash} THEN 'owner' WHEN m.id IS NOT NULL THEN 'participant' ELSE 'guest' END AS role FROM waitly_outcomes o LEFT JOIN waitly_participants m ON m.outcome_id=o.id AND m.token_hash=${hash} WHERE (o.owner_uid IS NULL AND o.owner_hash=${hash}) OR (o.completion_rule='single' AND o.guest_hash=${hash}) OR m.id IS NOT NULL`;
+   NULL::uuid AS member_id,NULL::text AS member_name,NULL::text AS member_status,'owner' AS role FROM waitly_outcomes WHERE id=${b.id}::uuid AND owner_uid=${creator.uid}`:await sql`SELECT o.id,o.mode,o.title,o.description,o.deadline,o.status,o.created_at,o.updated_at,o.completed_at,o.completion_rule,to_char(o.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS content_version,m.id AS member_id,m.name AS member_name,m.status AS member_status,CASE WHEN o.owner_uid IS NULL AND o.owner_hash=${hash} THEN 'owner' WHEN m.id IS NOT NULL THEN 'participant' ELSE 'guest' END AS role FROM waitly_outcomes o LEFT JOIN waitly_participants m ON m.outcome_id=o.id AND m.token_hash=${hash} WHERE (o.owner_uid IS NULL AND o.owner_hash=${hash}) OR (o.completion_rule='single' AND o.guest_hash=${hash}) OR m.id IS NOT NULL`;
   if(!rows.length)return reply({error:'Link not found'},404);
-  if(!managed)await limitActor(sql,['read','survey_status'].includes(b.action)?'recipient_read':'recipient_update',hash);
+  if(!managed)await limitActor(sql,['read','survey_status','visual_version'].includes(b.action)?'recipient_read':'recipient_update',hash);
   const {share_ciphertext,...row}=rows[0];
+  if(b.action==='visual_version'){
+   if(row.role!=='guest')return reply({error:'Link not found'},404);
+   return reply({id:row.id,version:row.content_version,status:row.status});
+  }
   if(b.action==='manage_reminders'){
    if(typeof b.enabled!=='boolean'||!reminderHours.includes(b.hours)||typeof b.updatedAt!=='string'||!Number.isFinite(Date.parse(b.updatedAt))){
     return reply({error:'Choose valid reminder settings.'},400);
@@ -124,9 +128,12 @@ export async function POST(req){
    if(!await catalogEditingReady(sql))return reply({error:'Live product editing is temporarily unavailable.'},503);
    const [visual]=await sql`SELECT presentation FROM waitly_presentations WHERE outcome_id=${row.id}`;
    if(!catalogKind(visual?.presentation?.kind))return reply({error:'This link has no editable products.'},409);
-   if(visual.presentation.kind==='affiliate'&&!mayPublishAffiliate(await readAccountAccess(sql,creator.uid)))return reply({error:'An active Fultrail Business plan is required to edit affiliate products.'},403);
+   const access=await readAccountAccess(sql,creator.uid);
+   if(visual.presentation.kind==='affiliate'&&!mayPublishAffiliate(access))return reply({error:'An active Fultrail Business plan is required to edit affiliate products.'},403);
    let products;
-   try{products=validateCatalogEdits(visual.presentation,b.products)}catch(e){return reply({error:e.message},400)}
+   try{products=validateCatalogEdits(visual.presentation,b.products,access)}catch(e){return reply({error:e.message},400)}
+   const nextPresentation={...visual.presentation,items:visual.presentation.items.map((item,index)=>{const edit=products.find(p=>p.index===index);if(!edit)return item;const {index:_,...fields}=edit;return {...item,...fields}})};
+   if(new TextEncoder().encode(JSON.stringify(nextPresentation)).length>LEGACY_PRESENTATION_BYTES&&!await largerMediaReady(sql))return reply({error:'Enhanced photo storage is not available yet.'},503);
    const content=await updateLinkCatalog(sql,{id:row.id,ownerUid:creator.uid,updatedAt:b.updatedAt,products});
    if(!content)return reply({error:'The link changed elsewhere. Refresh and try again.'},409);
    return reply({ok:true,content,products});
