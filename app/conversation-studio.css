@@ -65,3 +65,6 @@
 
 .ft-preview-question{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
 .ft-preview-question strong{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Existing input styles set display:block; honor hidden file controls so
+   uploads are available only through their labeled attachment triggers. */
+.ft-journey-fields input[type="file"][hidden],.ft-conversation-composer input[type="file"][hidden],.ft-context-tools input[type="file"][hidden]{display:none!important}

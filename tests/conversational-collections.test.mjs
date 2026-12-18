@@ -53,3 +53,9 @@ test('short and long collections support sequential navigation without changing 
  assert.deepEqual(responsePage(questions,2,true),{short:false,current:2,indices:[2],last:true});
  assert.deepEqual(responsePage(questions,0),{short:true,current:0,indices:[0,1,2],last:true});
 });
+
+test('contextual file input is explicitly hidden despite inherited input styles',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const css=readFileSync(new URL('../app/conversation-studio.css',import.meta.url),'utf8');
+ assert.match(css,/input\[type="file"\]\[hidden\][^{]*\{display:none!important\}/);
+});
