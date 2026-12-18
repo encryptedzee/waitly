@@ -13,7 +13,7 @@ import {filesEnabled} from '../../../lib/file-policy.mjs';
 import {validateSurvey,validateAnswers,analyzeSurvey,validResponseKey} from '../../../lib/surveys.mjs';
 import {validateMilestones,trackingAction} from '../../../lib/milestones.mjs';
 import {validRelayCode} from '../../../lib/relay.mjs';
-import {validatePresentation,productQuestions} from '../../../lib/studio.mjs';
+import {validatePresentation,productQuestions,validateQuestionPhotoAlignment} from '../../../lib/studio.mjs';
 import {validatePresentationMedia} from '../../../lib/cover-policy.mjs';
 import {canManageVisualSharing,prepareVisualSharing} from '../../../lib/visual-sharing.mjs';
 import {requireCreator} from '../../../lib/creator-auth.mjs';
@@ -58,7 +58,7 @@ export async function POST(req){
   }
   if(b.action==='create'){
    if(b.mode!=='request')return reply({error:'New Waitlys use the unified request flow.'},400);
-   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(catalogKind(presentation.kind))survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions,presentation.kind==='affiliate')},names)}}catch(e){return reply({error:e.message},400)}
+   let v,names,milestones,survey,presentation;try{v=validateCreate(b);names=validateParticipants(b,v.mode);milestones=validateMilestones(b.milestones,names);survey=validateSurvey(b.survey,names);presentation=validatePresentation(b.presentation);if(presentation){if(!survey||names.length)throw Error('Visual pages require a reusable collection.');validatePresentationMedia(presentation);if(catalogKind(presentation.kind))survey=validateSurvey({...survey,questions:productQuestions(presentation.items,survey.questions,presentation.kind==='affiliate')},names);validateQuestionPhotoAlignment(presentation,survey.questions)}}catch(e){return reply({error:e.message},400)}
    if(!(presentation?pilotSolutions.includes(presentation.kind):!!survey)||b.fileRequest===true||milestones.length)return reply({error:'Choose Product Catalog, Live Survey or Campaigns to publish a new link.'},400);
    let limitCatalog=false;
    if(presentation){if(new TextEncoder().encode(JSON.stringify(presentation)).length>LEGACY_PRESENTATION_BYTES&&!await largerMediaReady(sql))return reply({error:'Enhanced photo storage is not available yet. Your draft is safe; retry later.'},503);const access=await readAccountAccess(sql,creator.uid);limitCatalog=presentation.kind==='offer'&&!mayPublishResearch(access);if(presentation.kind==='affiliate'){
