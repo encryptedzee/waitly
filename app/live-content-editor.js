@@ -15,9 +15,9 @@ function CatalogChanges({previous,products}){
  return <>{products.map((product,index)=>{
   const old=previous[index];
   const changes=[['Name','name'],['Price','price'],['Details','detail']].filter(([,key])=>old?.[key]!==product[key]);
-  if(!changes.length&&!product.photoChange)return null;
+  if(!changes.length&&!product.photoChange&&!product.illustrationChange)return null;
   return <div key={index}><h4>Product {index+1} · {product.name}</h4>
-   {product.photoChange&&<p className="fine">Product photo {product.photoChange}.</p>}<dl>{changes.map(([label,key])=><div key={key}>
+   {product.photoChange&&<p className="fine">Product photo {product.photoChange}.</p>}{product.illustrationChange&&<p className="fine">Product illustration {product.illustrationChange}.</p>}<dl>{changes.map(([label,key])=><div key={key}>
     <dt>Previous {label.toLowerCase()}</dt><dd className="survey-option-text">{old?.[key]||'None'}</dd>
     <dt>Published {label.toLowerCase()}</dt><dd className="survey-option-text">{product[key]||'None'}</dd>
    </div>)}</dl>
@@ -49,7 +49,7 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,cata
  function openCatalog(){
   setMessage('');
   setPhotoError('');
-  setCatalog({version,selected:0,items:catalogItems.map(({name,price,detail,photo})=>({name,price,detail,photo:photo??null}))});
+  setCatalog({version,selected:0,items:catalogItems.map(({name,price,detail,photo,illustration})=>({name,price,detail,photo:photo??null,illustration:illustration??null}))});
  }
 
  async function save(fields,action,finish,confirmation){
@@ -73,9 +73,10 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,cata
    const current=catalogItems[index];
    if(!current)return [];
    const changedPhoto=(current.photo??null)!==product.photo;
-   const {photo,...details}=product;
-   return changedPhoto||['name','price','detail'].some(key=>current[key]!==product[key])
-    ?[{index,...details,...(changedPhoto?{photo}:{})}]:[];
+   const changedIllustration=(current.illustration??null)!==product.illustration;
+   const {photo,illustration,...details}=product;
+   return changedPhoto||changedIllustration||['name','price','detail'].some(key=>current[key]!==product[key])
+    ?[{index,...details,...(changedPhoto?{photo}:{}),...(changedIllustration?{illustration}:{})}]:[];
   });
   if(!products.length){setCatalog(null);return}
   await save({updatedAt:catalog.version,products},'manage_edit_catalog',setCatalog,'Product changes saved.');
@@ -144,7 +145,8 @@ export default function LiveContentEditor({outcome,history,deadlineEditable,cata
      <div className="buttons"><button type="button" className="button secondary small" onClick={()=>photoInput.current?.click()}>{photoBusy?'Preparing photo…':catalog.items[catalog.selected].photo?'Replace photo':'Add photo'}</button>{catalog.items[catalog.selected].photo&&<button type="button" className="text-button" onClick={()=>changePhoto(null)}>Remove photo</button>}</div>
      <details><summary>Use an existing catalog photo</summary><div className="ft-live-reuse">{catalogItems.map((item,index)=>item.photo&&index!==catalog.selected?<button type="button" key={index} aria-label={'Use photo from product '+(index+1)} onClick={()=>changePhoto(item.photo)}><img src={item.photo} alt=""/><span>Product {index+1}</span></button>:null)}</div></details>
      {photoError&&<p className="error" role="alert">{photoError}</p>}
-     <p className="fine">Publish to update the same link. Existing responses and product positions are retained.</p>
+     {!catalog.items[catalog.selected].photo&&<label>Built-in illustration (optional)<select value={catalog.items[catalog.selected].illustration||''} onChange={event=>{const illustration=event.target.value||null;setCatalog(old=>({...old,items:old.items.map((item,i)=>i===old.selected?{...item,illustration}:item)}))}}><option value="">No illustration</option><option value="product">Product illustration</option><option value="headphones">Headphones illustration</option></select></label>}
+     <p className="fine">Illustrations are examples, not product photographs. Publish to update the same link. Existing responses and product positions are retained.</p>
     </div>
     {changed&&<p className="fine" role="status">The link changed while this editor was open. Cancel and reopen it to edit the current catalog.</p>}
     <div className="buttons">

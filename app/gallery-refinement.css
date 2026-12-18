@@ -61,3 +61,13 @@
 .ft-live-reuse button{display:grid;gap:4px;min-width:68px;max-width:90px;border:1px solid var(--line);background:var(--raised);border-radius:9px;padding:6px;color:var(--text);font-size:11px}
 .ft-live-reuse img{width:56px;height:48px;object-fit:cover;border-radius:5px}
 @media(max-width:520px){.ft-gallery-media{height:100px}.ft-gallery-dialog-body{padding:12px}.ft-response-answer{max-width:93%}.ft-gallery-full{height:clamp(180px,38vh,300px)}}
+/* Lightweight, original built-in illustrations. An explicit label distinguishes them from photos. */
+.ft-product-illustration{width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;background:radial-gradient(ellipse at 52% 36%,#e6e3df,#c6c2bc);color:#3c3b39;position:relative;overflow:hidden}
+.ft-product-illustration>small{position:absolute;bottom:5px;right:7px;color:#3c3b39;font-size:9px;font-weight:650}
+.ft-art-object{position:relative;display:block;width:45%;height:48%;max-width:140px;max-height:130px;filter:drop-shadow(0 6px 5px #0003)}
+.ft-art-headphones .ft-art-object{border:clamp(6px,1vw,13px) solid #353638;border-bottom:0;border-radius:50% 50% 0 0;height:54%;width:46%;box-sizing:border-box}
+.ft-art-headphones .ft-art-object:before,.ft-art-headphones .ft-art-object:after{content:"";position:absolute;bottom:-12%;width:35%;height:55%;background:linear-gradient(90deg,#262729,#646567);border-radius:24%;box-shadow:inset 0 0 0 2px #3335}
+.ft-art-headphones .ft-art-object:before{left:-24%}.ft-art-headphones .ft-art-object:after{right:-24%}
+.ft-art-product .ft-art-object{background:linear-gradient(135deg,#77736b 0 50%,#4b4843 50%);border:1px solid #666;border-radius:8px;transform:rotate(-8deg) skewY(7deg)}
+.ft-gallery-strip .ft-product-illustration small{display:none}
+.ft-gallery-strip .ft-art-headphones .ft-art-object{border-width:3px}

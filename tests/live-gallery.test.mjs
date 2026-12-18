@@ -36,3 +36,10 @@ test('same-link revisions accept newer exact timestamps only and reject other ou
  assert.ok(isNewVisualRecord(a,b));assert.ok(!isNewVisualRecord(b,a));assert.ok(!isNewVisualRecord(a,a));
  assert.ok(!isNewVisualRecord(a,rec('other',visualVersion(b))));
 });
+test('built-in visual can be added to the pictureless product without altering five uploads or bypassing upload allowances',()=>{
+ const p=draft([photo,photo,photo,photo,photo,null]);
+ const e=validateCatalogEdits(p,[{index:5,name:'Product 5',price:'',detail:'',illustration:'headphones'}]);
+ assert.deepEqual(e,[{index:5,name:'Product 5',price:'',detail:'',illustration:'headphones'}]);
+ assert.equal(p.items.filter(item=>item.photo).length,5);
+ assert.throws(()=>validateCatalogEdits(p,[{index:5,name:'Product 5',price:'',detail:'',illustration:'https://example.test'}]));
+});
